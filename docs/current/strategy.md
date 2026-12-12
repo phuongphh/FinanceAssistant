@@ -1,251 +1,255 @@
-# Bé Tiền — Product Strategy V4 ("Decision Engine")
+# Bé Tiền — Product Strategy V5 ("Giữ Tiền")
 
-> **Phiên bản thứ 4 của strategy, sau soft launch tháng 6/2026.**
-> V4 là kết quả của soft-launch retro: cohort data (admin dashboard) + feedback Founding Members buộc pivot cả 3 trục — segment, sản phẩm, business. Full rationale: [MIGRATION_NOTES_V3_TO_V4.md](../archive/MIGRATION_NOTES_V3_TO_V4.md). V3 archived tại [strategy-v3.md](../archive/strategy-v3.md).
-
----
-
-> ⚠️ **Customer-facing language rule (NON-NEGOTIABLE — carried từ V3, mở rộng).**
-> - "Personal CFO" **retired hoàn toàn** — kể cả internal shorthand. Internal positioning V4 là **"Decision Engine"**.
-> - "CFO", "Decision Engine", "GPS tài chính" (như tên chức năng) KHÔNG xuất hiện trong user-facing text — welcome bubbles, briefings, chart watermarks, share images, announcement copy, support replies.
-> - Với user, Bé Tiền là **người đồng hành quản lý tài sản** — ấm, đơn giản, không corporate. Reviewer enforce rule này trên mọi user-facing change.
+> **Phiên bản thứ 5 của strategy, founder chốt hướng ngày 12/12/2026.**
+> V5 là nhánh **expense-first** mà kill criterion §1′ của V4 đã định sẵn: sau hai lần retention không đạt, không có thêm một lần pivot "cùng công thức". V5 đổi công thức — từ *giúp ra quyết định* (hiếm, cần nhiều dữ liệu, cần nhiều niềm tin) sang *giúp giữ tiền mỗi ngày* (thường xuyên, cần một dòng chat, niềm tin xây dần).
+> Rationale: [MIGRATION_NOTES_V4_TO_V5.md](../archive/MIGRATION_NOTES_V4_TO_V5.md). V4 archived tại [strategy-v4.md](../archive/strategy-v4.md).
+>
+> **Trạng thái:** hướng đi đã chốt (vision, gamification, giọng "gắt", cách giao tiếp mới). Các mục đánh dấu 🔓 là đề xuất chờ founder ký. Toàn bộ V5 **chưa được kiểm chứng trên user thật** — xem Gates.
 
 ---
 
-## 📊 Soft Launch tháng 6/2026 — Sự thật phải nhìn thẳng
+> ⚠️ **Customer-facing language rule (NON-NEGOTIABLE).**
+> - Với user, Bé Tiền là **người giữ tiền giùm bạn** — "Bé Tiền giúp bạn giữ được tiền".
+> - "Giữ tiền" nghĩa là giúp user **giữ tiền của chính họ, trong tài khoản của chính họ**. Bé Tiền **không cầm, không nhận, không chuyển** tiền của ai. Cấm mọi câu chữ gợi ý gửi tiền cho Bé Tiền ("gửi Bé Tiền giữ", "nạp tiền", "ví Bé Tiền") — đó là ranh giới pháp lý và cũng là dấu hiệu lừa đảo mà chính Bé Tiền dạy user tránh.
+> - "Decision Engine", "CFO", "GPS tài chính" vẫn **không** xuất hiện trong user-facing text (carry từ V4). "Người đồng hành quản lý tài sản" không còn là câu định vị chính.
 
-Nguồn: admin dashboard (đọc 05/07/2026) + feedback tổng hợp 5 nguồn. Chi tiết đầy đủ trong [migration notes](../archive/MIGRATION_NOTES_V3_TO_V4.md).
+---
 
-| V3 đặt cược | Thực tế |
+## 📊 Vì sao đổi — sự thật phải nhìn thẳng
+
+| V4 đặt cược | Thực tế đến 12/2026 |
 |---|---|
-| 50 founding members | **~23 users** (7 weekly cohorts: 3, 1, 1, 4, 1, 12, 1) |
-| Target Level 1-2 (30tr – 3 tỷ) | **100% cohort là Level 0 (Khởi Đầu)** — không một user nào trong target |
-| Twin daily check ≥ 40%, D7 ≥ 40% | Gần như toàn bộ **Dormant**; nhiều user chưa từng kích hoạt (0 tin nhắn); top user 92 msgs, phần lớn 1-2 msgs |
-| Kill §1 (D28 ≥ 20%) an toàn | **§1 tripped**: cohorts ≥ 28 ngày (~9-10 users) gần như im lặng 7 ngày gần nhất |
-| Mass Affluent sẽ đón nhận | Người L2+ duy nhất thử (senior Vietcap) từ chối toàn bộ model: kênh, ma sát nhập liệu, và ý tưởng tìm AI quản lý tiền |
-| Cost là rủi ro | Cost không phải vấn đề: $0.0005–$0.0062/user/tháng (§2 an toàn tuyệt đối) |
+| Decision moments là hook | Quyết định lớn (mua nhà, cưới, cú sốc) xảy ra vài lần mỗi năm — không có lý do mở Bé Tiền mỗi ngày |
+| User sẽ nhập dữ liệu để "làm nét" Twin | Chi tiêu qua e-bank, mobile banking, ví không tự chảy vào Bé Tiền. Bên nắm đường thanh toán (MoMo, ngân hàng) nắm dữ liệu; Open API chưa mở cho startup nhỏ |
+| Niềm tin đến từ độ chính xác của dự báo | Bé Tiền xin niềm tin lớn nhất (khai hết tài sản) từ vị thế niềm tin thấp nhất (một bot chưa có tên tuổi) |
+| Zalo mở thêm bề mặt sử dụng | Kênh không sửa được ba điều trên. Founder nhận định 12/12/2026: end-user không còn quan tâm |
+| Gate G1 (giữa 09/2026), G2 (cuối 10/2026) | Không có kết quả được ghi lại trong repo |
 
-Điểm sáng duy nhất: cohort 15/06 (12 users, 75% W1-W2 — chưa đủ tuổi D28) và các feature-request rất cụ thể từ user trẻ. **V4 xây trên hai điểm sáng đó.**
-
-**V4 chính là action plan của kill criterion §1** — pivot positioning, không phải "thêm một tuần nữa".
+**Kết luận:** vấn đề không nằm ở kênh, mà ở thứ tự của lời hứa. V5 đảo lại: **cho giá trị ngay từ một dòng chat, mỗi ngày, rồi niềm tin và dữ liệu tự dày lên.**
 
 ---
 
-## 🎯 Vision Statement (V4)
+## 🎯 Vision Statement (V5)
 
-**Bé Tiền là GPS tài chính cho thế hệ Việt đang xây tài sản — giúp họ ra quyết định đúng tại đúng thời điểm quyết định, và lớn lên cùng tài sản của họ.** *(internal positioning — xem language rule ở trên)*
+**Bé Tiền giúp bạn giữ được tiền.**
 
-Không compete với Money Lover/MISA (tracking là commodity, free vĩnh viễn ở Bé Tiền). Không compete với Finhay/Tikop (không bán sản phẩm đầu tư — đó chính là moat). Category mới ở VN: **financial decision support** — engine mô phỏng + AI agent trả lời "tôi nên làm gì?" trên chính danh mục của user.
+Tiền của người trẻ không mất vì một quyết định lớn sai. Nó mất vì ba thứ nhỏ, lặp lại:
 
-**Thesis dài hạn:** user 25 tuổi hôm nay là mass affluent 2032. Không đi tìm người giàu — **lớn lên cùng người sẽ giàu.**
-
----
-
-## 👥 Target User V4 — Thu hẹp triệt để
-
-**Target duy nhất: 22-35 tuổi, từ khoản lương đầu tiên đến ~500tr tài sản** (Level 0 → Level 1 — "thế hệ đang xây / tích sản").
-
-Personas (từ chính cohort + feedback thật):
-- **Người mới đi làm** có khoản nhỏ đầu tiên để đầu tư (nhóm sinh viên trong feedback)
-- **Người chuẩn bị mốc đời lớn** — cưới, con, mua nhà (chị Nhung)
-- **Người có dòng tiền tự doanh lắt nhắt** — chủ shop nhỏ, freelancer (Hà Châu)
-
-Quyết định segment (approved 05/07/2026):
-- ❌ **Mass Affluent (Level 2+) cắt khỏi target trực tiếp.** Không thiết kế feature, copy, hay GTM cho họ nữa.
-- 🧪 **B2B2C cobranding** (quỹ/CTCK/ngân hàng đưa Bé Tiền vào hệ sinh thái của họ) = exploratory track, chỉ mở khi cohort mới chứng minh D28 — đây là đường duy nhất còn lại tới Level 2+.
-- 🅿️ **Household mode parked** (match segment cũ, không phải segment mới).
-
-Wealth ladder giữ nguyên làm hệ đo (Khởi Đầu → Đỉnh Cao), nhưng ladder giờ là **hành trình của một user theo thời gian**, không phải danh sách segment để nhắm song song.
-
----
-
-## 🔑 The Differentiator V4 — Twin Decision Engine
-
-> Twin không chết — Twin đổi nghề. Monte Carlo engine + Life Event Simulator (Phase 4A/4B) giữ nguyên làm backend. Thứ thay đổi là **câu hỏi mà engine trả lời**: từ "tương lai bạn trông thế nào?" (ngắm) → "bạn nên làm gì?" (quyết định).
-
-### 4 Decision Moments
-
-1. **🚨 Shock simulation + liquidation advice** *(ask trực tiếp của chị Nhung; ~70% engine đã có từ Phase 4B)*
-   "Nếu em phải chi 100tr viện phí, rút từ đâu ít hại tương lai nhất?" → Bé Tiền so sánh các phương án rút trên chính danh mục user (tiết kiệm vs vàng vs cổ phiếu), show tác động lên quỹ đạo, khuyến nghị thứ tự — rồi vẽ lại danh mục sau cú sốc.
-   *Guardrail:* phân tích kịch bản trên tài sản của chính user, KHÔNG recommend mua/bán sản phẩm bên ngoài (ranh giới pháp lý).
-
-2. **🧭 Plan-to-goal feasibility** *(ask trong feedback: "100tr → 5 tỷ trong 10 năm, tôi nên làm gì?")*
-   Trả lời thành thật bằng engine: khả thi hay không, cần điều kiện gì (tỷ suất, tiết kiệm/tháng), và các phương án thực tế gần nhất. **Dám nói "mục tiêu này gần như bất khả thi, nhưng 1.8 tỷ thì trong tầm tay nếu…"** — honesty là feature.
-
-3. **📉 Drift warning** *(ask trong feedback: cảnh báo tiêu hoang)*
-   Khi hành vi lệch kế hoạch, cảnh báo bằng **hậu quả Twin cụ thể** ("tháng này chi vượt 3tr — giữ nhịp này, mốc mua nhà 2029 lùi 14 tháng"), không phải lời mắng chung chung. Persona floor giữ nguyên: nghiêm khắc được (tone dial), sỉ nhục không bao giờ.
-
-4. **🛡️ Scam check** *(ask trong feedback: cảnh báo kèo lừa đảo)*
-   User dán một "kèo đầu tư" → Bé Tiền đối chiếu **red-flags** (lãi cam kết phi thực tế, mô hình đa cấp, không pháp nhân…) + hướng dẫn tự kiểm chứng.
-   **Red line tuyệt đối: chỉ red-flags + cách tự kiểm tra, KHÔNG BAO GIỜ verdict "đây là lừa đảo / đây là an toàn".** Một verdict sai = chết uy tín + rủi ro pháp lý.
-
-### Confidence meter — "Độ nét" (cơ chế hòa giải WOW nhanh vs forecast đáng tin)
-
-Bài học V3: onboard nhanh → data mỏng → forecast không thuyết phục ("10 năm không nổi x2") → mất niềm tin. Forced data entry (đề xuất Long) giết funnel. Giải pháp V4:
-
-- Mọi câu trả lời decision + mọi Twin view đi kèm **độ nét** ("ảnh tương lai của anh/chị đang nét ~40%").
-- Nhập thêm data (thu nhập, khoản tiết kiệm, mục tiêu) → độ nét tăng **ngay lập tức, nhìn thấy được** → câu trả lời quyết định cụ thể hơn.
-- Data completeness từ điều-kiện-tiên-quyết trở thành **chính habit loop**: mỗi decision moment là lý do tự nhiên để làm nét thêm.
-- Dưới ngưỡng nét tối thiểu, Bé Tiền trả lời khiêm tốn + nói rõ cần gì để trả lời chắc hơn — không bao giờ tự tin trên data mỏng.
-
-### Giữ từ V3 (vẫn đúng)
-
-- Probability over precision — không bao giờ single-number prediction.
-- Weather metaphor (🌧️/⛅/☀️) cho Twin views — comprehension layer đã ship, giữ.
-- Predictions-vs-actual calibration — trust through transparency.
-- Bé Tiền persona: warm, không phán xét. **Mới:** tone dial cho phép user chỉnh mức thẳng thắn (dịu dàng ↔ nghiêm khắc) — đáp ứng ask "chửi khi tiêu hoang" mà không phá persona floor (§4 kill criterion vẫn hiệu lực).
-
----
-
-## 💰 Business Model V4
-
-**Nguyên tắc: paywall decisions, không paywall tracking.**
-
-| Tier | Giá | Được gì |
+| Tiền mất vì | Bé Tiền làm gì | Tên nội bộ |
 |---|---|---|
-| **Free — vĩnh viễn** | 0đ | Toàn bộ tracking (thu chi, tài sản, báo cáo, export), Twin view cơ bản + độ nét, N decision queries/tháng (đủ để nghiện, không đủ cho mốc đời lớn) |
-| **Pro** | **68k/tháng** (anchor giữ từ V3 — "2 ly cafe") | Decision queries không giới hạn, shock sim chuyên sâu + liquidation advice, plan-to-goal chi tiết, drift warnings chủ động, scam check |
-| ~~CFO 168k~~ | — | **Tier premium tạm gỡ khỏi kế hoạch** — re-validate sau khi có data conversion thật (segment 22-35 chưa chứng minh WTP cho 2 tier) |
+| **Tiêu bốc đồng** — trà sữa, săn sale, "tự thưởng" | Chặn trước khi tiêu, nhắc sau khi tiêu, giữ hạn mức mỗi ngày | Giữ khỏi **rơi** |
+| **Không để dành trước** — cuối tháng còn gì mới để | Ép để dành trước, canh cho khỏi rút | Giữ cho **mục tiêu** |
+| **Lừa đảo, kèo ảo** | Soi dấu hiệu cảnh báo trước khi chuyển tiền | Giữ khỏi **mất** |
 
-- **Vì sao tracking free:** tracking là commodity — thu phí thứ Money Lover/Excel làm được là tự sát với segment này. Free tracking = máy tạo data → độ nét tăng → decision càng giá trị → WTP tăng theo thời gian dùng. Funnel tự nuôi.
-- **Affiliate: hoãn ≥ 12 tháng (đến ít nhất 07/2027).** Scam check + liquidation advice chỉ đáng tin khi Bé Tiền không ăn hoa hồng từ bất kỳ sản phẩm tài chính nào. **Neutrality là moat** — các app gắn quỹ/sàn không thể copy. Đây là quyết định chiến lược, không phải "chưa kịp làm".
-- **Founding Members (carry-forward, non-negotiable):** 50% lifetime discount khi Pro ra mắt. ~23 slots đã dùng; slots còn lại (tới đủ 50) dành cho cohort segment mới — cùng một lời hứa, không đổi điều khoản.
-- Unit economics: cost thực tế $0.0005–$0.0062/user/tháng — margin không phải rủi ro ở quy mô này; rủi ro duy nhất là conversion.
+Bé Tiền không phải sổ ghi chép (Money Lover, MISA, MoMo đã làm miễn phí). Bé Tiền là **người canh ví có cá tính**: nhớ dai, nói thẳng, mè nheo đến khi bạn giữ được tiền — như con cú Duolingo canh chuỗi học của bạn.
 
----
-
-## 📣 GTM V4 — Đổi kênh theo segment
-
-- ❌ **Dừng:** community tài chính chuyên nghiệp, giới thiệu qua người làm quỹ/CTCK (kênh này vừa cho ta câu trả lời rõ ràng — đó không phải user, đó là B2B2C contact sau này).
-- ✅ **Chuyển sang nơi segment 22-35 thật sự ở:** TikTok tài chính cá nhân, KOL/KOC trẻ, group sinh viên–mới đi làm, build-in-public của founder.
-- **Trình tự bắt buộc:** organic + seed nhóm nhỏ (nhóm sinh viên trong feedback là hạt giống có sẵn) → đo D28 cohort mới → chỉ chi tiền/KOL khi D28 ≥ 25%. **Không mua growth trước khi qua gate.**
-- Tết 2027 giữ làm marketing moment ("năm mới, quyết định tài chính đầu tiên của năm") — nhưng là **gated bet**: chỉ bùng nổ nếu Gate G2 (dưới) qua.
-- Zalo rollout: **đôn lên Phase 5.0-5.2** (amendment 08/07/2026 — OA đã sẵn sàng). Zalo là messaging app phổ thông nhất của segment 22-35 tại VN → mở thêm bề mặt sử dụng organic **trước Tết**. Phân vai kênh giữ nguyên: TikTok là kênh acquisition, Telegram + Zalo là kênh sử dụng. Lưu ý: đây là engineering effort, không phải marketing spend — không vi phạm nguyên tắc "gates trước tiền".
+**Thước đo duy nhất user nhìn thấy: "tiền giữ được"** — số tiền (VND) mà tháng này user không tiêu so với hạn mức, cộng số đã để dành. Một con số, lớn dần, là của user.
 
 ---
 
-## 📋 Roadmap V4 (07/2026 → Tết 2027)
+## 👥 Target User V5
 
-> Nguyên tắc sequencing: (1) ship decision moments trên engine có sẵn trước, (2) sửa activation cho segment mới, (3) mở kênh Zalo (OA sẵn sàng) + hardening + monetization, (4) Tết là gated bet. Zalo đôn lên 5.0-5.2 (amendment 08/07/2026); Encryption dời thành 5.3 — vẫn phải xong trước khi chi tiền growth.
+**Người trẻ 18-35 tuổi hay hết tiền trước cuối tháng** — sinh viên, người mới đi làm, người có lương nhưng "không hiểu tiền đi đâu". Không phân theo mức tài sản nữa: ai muốn giữ tiền đều dùng được từ ngày đầu, không cần có tài sản để khai.
 
-#### Phase 4.5 — Decision Engine Foundation *(~3 tuần, target ship: late July 2026)*
-- **Conversational shock sim + liquidation advice** — mở Life Event Simulator (Phase 4B) qua chat tự nhiên; thêm lớp so sánh phương án rút tiền + vẽ lại danh mục (ask của chị Nhung, end-to-end).
-- **Plan-to-goal feasibility Q&A** — "X → Y trong Z năm?" trả lời thành thật bằng engine.
-- **Độ nét meter v1** — data completeness score + hiển thị trong mọi Twin/decision surface + prompt "làm nét thêm".
-- **Quick wins từ feedback:** xuất Excel/Google Sheets (Hà Châu — cũng hợp người chơi chứng khoán/crypto); tone dial persona (dịu dàng ↔ nghiêm khắc).
-- Khi ship: **1 đợt re-engagement duy nhất** tới cohort dormant ("Bé Tiền giờ trả lời được câu này…") — sau đó mọi metric đo trên cohort mới.
-
-#### Phase 4.6 — Onboarding Reset cho segment mới *(~2 tuần, August 2026)*
-- Onboarding viết lại cho 22-35: goal đầu đời (quỹ khẩn cấp, cưới, mua nhà đầu tiên) thay vì "quản lý tài sản".
-- Sửa đường rơi "chưa từng kích hoạt" (nhiều user 0 tin nhắn trong cohort 6/2026) — first message phải tự nổ ra không cần user mở lời.
-- Decision moment đầu tiên xảy ra **trong onboarding** (một câu hỏi quyết định thật, trả lời được ngay với data tối thiểu + độ nét thành thật).
-- Instrumentation: decision interactions/user/tuần + độ nét trung bình + D28 theo cohort — lên admin dashboard.
-
-#### Phase 4.7 — Guardian Layer *(~2-3 tuần, September 2026)*
-- **Drift/overspend warnings** gắn hậu quả Twin (proactive, qua empathy engine có sẵn).
-- **Scam check v1** — red-flags library + self-verification guide. Feature flag + kill switch ngay từ ngày đầu. Legal wording review trước ship.
-
-#### Phase 5.0 — Zalo Channel Launch *(~2 tuần, October 2026 — amendment 08/07/2026)*
-- Zalo OA **đã sẵn sàng** → không cần spike verification dài; đi thẳng vào webhook + adapter (dựng trên Zalo adapter foundation Phase 4B).
-- Validate constraints thực tế: 300-char limit, no-Markdown — content layer phải adapt, không copy nguyên Telegram format.
-- Core flows chạy được trên Zalo: capture thu chi + báo cáo (thin slice). **Twin view để 5.1** — 5.0 chỉ dựng hạ tầng kênh (signature, token, dedup, quota), không hứa Twin.
-
-#### Phase 5.1 — Zalo Core Product Parity *(~2-3 tuần, October–November 2026)*
-- Toàn bộ product hiện tại trên Zalo: intent classifier, asset entry, Twin view, briefing, advisory, **decision queries** (hook chính của V4 phải có mặt trên kênh mới từ đầu).
-- Metric Zalo đo chung khung với Telegram: decision interactions/user/tuần + D28 theo cohort, tách theo channel trên admin dashboard.
-
-#### Phase 5.2 — Zalo Mini App *(~2-3 tuần, November–December 2026)*
-- Zalo Mini App tương đương Telegram Mini App: Twin dashboard, portfolio view, interactive cone. **Zalo KHÔNG có `initData` kiểu Telegram** — client gọi `getAccessToken()` của `zmp-sdk`, backend verify token đó qua Zalo Graph API rồi mới cấp session; bundle là static, deploy qua `zmp-cli` (không server-render HTML như Telegram Mini App hiện tại).
-
-#### Phase 5.3 — Encryption End-to-End *(~2-3 tuần, December 2026 – January 2027 — dời sau Zalo)*
-- Như kế hoạch V3 (at-rest + in-transit hardening, không expose user-facing). Dời sau Zalo 5.0-5.2 (amendment 08/07/2026) vì OA sẵn sàng là cơ hội mở kênh trước Tết; encryption vẫn là nghĩa vụ hạ tầng trước khi scale — **phải xong trước khi chi tiền growth Tết**.
-
-#### Phase 5.7 — Monetization *(~3 tuần, November 2026)*
-- License management activate; Free/Pro gate theo **decision queries** (không gate tracking).
-- Founding discount honored. Payment VNPay/MoMo/ZaloPay.
-- Paywall test = phép đo WTP thật đầu tiên (Gate G3).
-
-#### Tết 2027 — Gated Launch *(December 2026 – February 2027)*
-- Tết features (lì xì tracker, year-end review, share images) build ~3 tuần December **chỉ khi Gate G2 qua**.
-- Nếu gate không qua: Tết là đợt học tiếp theo với cohort nhỏ, không phải "bùng nổ" — không đốt marketing vào positioning chưa chứng minh.
-
-**Parked / Deferred (không phải kill):** Household mode (segment cũ) · Achievement/Badges 5.4 (sau khi habit thật tồn tại) · Behavioral engine 5.5 (fold dần vào drift warnings) · CFO tier 168k (re-validate bằng data conversion) · B2B2C cobranding (exploratory — chỉ mở khi D28 cohort mới qua gate). *(Zalo đã rút khỏi danh sách này — đôn lên 5.0-5.2 per amendment 08/07/2026.)*
+- Kế thừa từ V4: segment trẻ, Level 0 → 1. Bỏ: yêu cầu user có danh mục để mô phỏng.
+- Wealth ladder (Khởi Đầu → Đỉnh Cao) giữ làm hệ đo nội bộ, không phải điều kiện dùng sản phẩm.
+- Founding Members: mọi cam kết giữ nguyên ([founding-promise.md](founding-promise.md)).
 
 ---
 
-## 🎯 Success Metrics V4 + Gates
+## 🔑 The Differentiator V5 — Vòng lặp Giữ Tiền
 
-**North star: weekly decision interactions per active user** (thay "net worth tracked >500tr/user" và "Twin ≥40% daily check" — cả hai đã bị data 6/2026 phủ nhận). Metric phụ bắt buộc đi kèm: **D28 retention cohort mới**.
+> Khác biệt không nằm ở tính năng (hạn mức, nhắc nhở ai cũng có). Nó nằm ở **nhân vật** và **vòng lặp hằng ngày** — thứ app ngân hàng và app ghi chép không dám làm: gắt.
 
-| Gate | Khi nào | Điều kiện qua | Nếu không qua |
+### Vòng lặp hằng ngày (≤ 10 giây)
+
+```
+Sáng   → Bé Tiền báo một con số: "Hôm nay được tiêu 180k."
+Trong ngày → User nhắn một dòng khi tiêu: "cà phê 45" · hoặc gửi ảnh chụp màn hình
+Tối    → Bé Tiền chốt ngày: giữ được / lố. Chuỗi +1 hoặc gãy.
+Bỏ quên → Bé Tiền nhắc, mè nheo, gắt, rồi dỗi (thang ở dưới).
+```
+
+### Cơ chế game
+
+| Cơ chế | Mô tả | Đã có gì |
+|---|---|---|
+| **Chuỗi giữ tiền** (streak) | Số ngày liên tiếp tiêu trong hạn mức *và* có chốt ngày. Gãy chuỗi là sự kiện, Bé Tiền phản ứng | `streak_service.py` |
+| **Tiền giữ được** | Con số tích lũy theo tháng. Là điểm số của game | Tính từ expense + hạn mức |
+| **Hạn mức hôm nay** | Một con số duy nhất mỗi sáng, tự chia từ thu nhập − để dành − chi cố định | `cashflow_forecaster`, `recurring_detector` |
+| **Đóng băng chuỗi** | 1-2 ngày nghỉ phép mỗi tháng (ốm, cưới hỏi) để chuỗi không gãy oan | Mới |
+| **Thử thách tuần** | "3 ngày không trà sữa", "tuần này không Shopee" — user tự nhận | Mới (Badges 5.4 kéo lên) |
+| **Tâm trạng Bé Tiền** | Vui → lo → gắt → dỗi theo hành vi user; thể hiện qua giọng và mascot | Mascot 3 biểu cảm, cần thêm |
+| **Hỏi trước khi mua** | User nhắn "định mua giày 2tr" → Bé Tiền gắt: hỏi lại, bắt chờ 24h, nói thẳng hậu quả ("mất 11 ngày hạn mức") | Decision Engine, drift (4.7 E1 đang flag OFF) |
+| **Soi kèo** | Chuyển tiếp tin đáng ngờ → dấu hiệu cảnh báo + cách tự kiểm chứng. **Không bao giờ verdict** (red line V4 §8 giữ nguyên) | Thiết kế 4.7 E2, chưa build |
+
+Twin + Monte Carlo không chết — lùi về **hậu trường**: nó cấp "hậu quả" cho những câu gắt ("giữ nhịp này thì mốc mua xe lùi 5 tháng"). User không cần biết Twin là gì.
+
+### Nguyên tắc game (để không thành trò vui vô nghĩa)
+
+- Điểm số là **tiền thật của user**, không phải xu ảo. Không có vật phẩm, không có mua bán trong game.
+- Không leaderboard so tiền với người khác (privacy + gây áp lực sai). So với chính mình tuần trước.
+- Không thưởng cho việc tiêu tiền, không gắn với giao dịch của đối tác. Cảnh báo của IOSCO/FCA về gamification là dành cho app khuyến khích giao dịch — Bé Tiền gamify việc **không** tiêu.
+
+---
+
+## 🦉 Persona V5 — Gắt mà thương
+
+> V1-V4: "không phán xét, cho user lựa chọn, không ra lệnh". V5: **Bé Tiền đứng về phía cái ví của bạn, kể cả khi bạn không đứng về phía nó.** Mặc định là gắt-vui; dịu dàng là thứ user tự chọn hạ xuống.
+
+### Thang phản ứng (escalation ladder)
+
+| Bậc | Khi nào | Giọng | Ví dụ |
 |---|---|---|---|
-| **G1 — Decision adoption** | 6 tuần sau Phase 4.5 ship (~mid-Sept) | ≥ 30% active users có ≥ 1 decision interaction/tuần; ≥ 50% users mới thử ≥ 1 decision query trong tuần đầu | Decision Engine không phải hook → dừng 4.7, re-diagnose bằng interview trước khi build tiếp |
-| **G2 — Retention segment mới** | Late Oct 2026 (cohort mới n ≥ 20, đủ tuổi D28) | D28 ≥ 25%; độ nét trung bình active users ≥ 60% | Không chi marketing Tết; §1' kích hoạt (dưới) |
-| **G3 — WTP** | 4 tuần sau paywall (December) | Free→Pro ≥ 3% trên users chạm paywall | Xem lại giá/gate design trước, segment sau — không vội kết luận segment sai vì 1 biến giá |
+| 1. Nhắc | Chưa chốt ngày, 20:00 | Gọn, vui | "Hôm nay tiêu gì rồi? Khai đi nào 👀" |
+| 2. Mè nheo | Vẫn im, 22:00 | Dai, hài | "Chuỗi 12 ngày đang run. Một dòng thôi mà." |
+| 3. Gắt | Lố hạn mức / bỏ 2 ngày | Thẳng, có số | "Lố 120k rồi đó. Mai còn 60k thôi, liệu mà sống." |
+| 4. Dỗi | Bỏ 3-4 ngày | Kịch tính, tự giễu | "Ừ thì cứ kệ Bé Tiền đi. Bé Tiền ngồi canh cái ví rỗng một mình cũng được." |
+| 5. Buông | Bỏ ≥ 7 ngày | Một tin cuối, rồi im | "Bé Tiền không nhắc nữa nha. Khi nào cần giữ tiền, nhắn một chữ là Bé Tiền dậy liền." |
 
-### Kill Criteria V4 (kế thừa + recalibrate phase-4.1)
+### Giới hạn của "gắt" (persona floor — kill criterion §4 vẫn hiệu lực)
 
-Giữ nguyên: §2 cost (an toàn xa), §3 bug rate, §4 persona violation, §6 Twin calibration. Recalibrate/thêm:
+1. **Gắt hành vi, không gắt con người.** "Khoản này phí tiền" được. "Bạn kém / lười / vô kỷ luật" không bao giờ.
+2. **Gắt phải buồn cười hoặc có số.** Không có một trong hai thì chỉ là khó chịu.
+3. **Luôn có lối ra một chạm.** Mỗi tin gắt kết thúc bằng một việc làm được trong 5 giây.
+4. **Biết lúc im.** Viện phí, tang, mất việc, khoản cho bố mẹ: tắt gắt, chuyển giọng ấm (empathy engine giữ quyền phủ quyết). Giờ nghỉ đêm không nhắn.
+5. **Biết dừng.** Sau bậc 5 không nhắn chủ động nữa cho đến khi user quay lại. Không spam.
+6. **User cầm núm vặn.** Tone dial mở rộng thành 3 mức: *dịu* / *gắt vừa* (mặc định) / *gắt hết cỡ*. 🔓
+7. **Khen thật khi giữ được.** Gắt chỉ có nghĩa khi lời khen cũng thật và cũng to.
 
-- **§1′ — D28 cohort mới < 20%** (n ≥ 20, sau Phase 4.6): đây là lần trip **thứ hai** của retention line, trên segment + positioning đã sửa → action plan không còn là pivot positioning nữa: interview 5 churned, go/no-go **expense-first hoặc kill sản phẩm** trong 7 ngày. Không có V5 pivot thứ ba cùng công thức.
-- **§5′/§7′ — onboarding + positioning** đo trên cohort mới với câu hỏi V4 (option đúng: "app giúp mình quyết định chuyện tiền"), threshold giữ 30%.
-- **§8 (MỚI) — Scam-check red line:** 1 case verdict-sai-gây-thiệt-hại được report (user làm theo và mất tiền, hoặc gọi sai một kèo hợp pháp là scam) → **tắt feature bằng kill switch trong 24h**, post-mortem trước khi bật lại. Không threshold, không trung bình — one strike.
-
----
-
-## 🎨 Guiding Principles V4
-
-1. **Decision-first, dashboard-second** — mọi feature trả lời "user quyết định được gì tốt hơn?"; nếu không có câu trả lời, không build.
-2. **Grow with your money** — phục vụ người đang xây tài sản; user lớn thì sản phẩm lớn theo. Không đi tắt tới người giàu.
-3. **Honesty là feature** — dám nói "không khả thi", dám show độ nét 40%. Niềm tin xây bằng từng câu trả lời kiểm chứng được, không phải bằng dự báo 10 năm.
-4. **Neutrality là moat** — không hoa hồng, không bán sản phẩm tài chính, ≥ 12 tháng. Lời khuyên chỉ đáng tiền khi không ai trả tiền để nó thiên vị.
-5. **Đo trên cohort mới, số tuyệt đối cạnh %** — không bao giờ đọc % retention trên n < 20 làm bằng chứng.
-6. **Gates trước tiền** — không chi growth/marketing trước khi gate tương ứng qua. Tết là phần thưởng, không phải deadline.
-7. **Probability over precision** *(giữ V3)* — cones là backend; câu trả lời user thấy là khuyến nghị + độ tin cậy.
-8. **Ship fast, iterate** *(giữ V3)* — engine có sẵn, V4 chủ yếu là bề mặt + framing; tốc độ vẫn là lợi thế.
-9. **Persona floor bất khả xâm phạm** *(giữ V3)* — tone dial chỉnh độ thẳng thắn, không bao giờ chỉnh được sự tôn trọng.
+Chi tiết câu chữ: [tone_guide.md](tone_guide.md).
 
 ---
 
-## 📝 Strategic Decisions Log (V4 Session — 05/07/2026)
+## 💬 Cách giao tiếp V5 — Đơn giản hơn, thân hơn, AI hơn
 
-1. **Cắt hẳn Mass Affluent** khỏi target trực tiếp — approved by founder.
-2. **Twin reframe: Future Vision → Decision Engine** — approved by founder.
-3. Target mới: 22-35 tuổi, Level 0→1 (0 – 500tr), "thế hệ đang xây".
-4. 4 decision moments: shock sim + liquidation, plan-to-goal, drift warning, scam check (red-flags only).
-5. Độ nét (confidence meter) thay forced data entry — data completeness = habit mechanic.
-6. Paywall decisions, free tracking vĩnh viễn; anchor 68k giữ; CFO tier 168k tạm gỡ.
-7. Affiliate hoãn ≥ 12 tháng (neutrality moat).
-8. GTM → TikTok/KOL trẻ/sinh viên; dừng kênh community tài chính chuyên nghiệp; Zalo re-evaluate post-Tết.
-9. North star → weekly decision interactions + D28 cohort mới; bỏ "net worth >500tr/user".
-10. Roadmap: 4.5 Decision Engine → 4.6 Onboarding Reset → 4.7 Guardian → 5.0 Encryption (lùi) → 5.7 Monetization → Tết gated. Household/Zalo/Badges/Behavioral parked.
-11. Founding 50 commitment giữ nguyên; ~27 slots còn lại dành cho cohort segment mới.
-12. Kill criteria recalibrate: §1′ (lần trip thứ 2 = expense-first hoặc kill, không pivot thứ 3), thêm §8 scam-check one-strike.
+| Trước (V1-V4) | V5 |
+|---|---|
+| Menu 3 tầng, lệnh `/`, wizard nhiều bước | **Chat là giao diện chính.** Nhắn gì cũng hiểu. Menu chỉ còn là lối tắt |
+| Tin dài, nhiều block, thanh tiến độ, bảng | **Tối đa 2 câu ngắn + 1 con số.** Báo cáo chỉ khi user hỏi |
+| Template cố định trong `content/*.yaml` | **Câu trả lời do AI viết** trong khung persona + guardrail; template chỉ còn cho số liệu, pháp lý, và lối dự phòng |
+| Mỗi tin là một giao dịch độc lập | **Nhớ.** Nhắc lại chuyện user kể hôm qua, thói quen, mục tiêu, thử thách đang chạy |
+| Hỏi nhiều thứ một lúc trong onboarding | **Một câu hỏi mỗi lần.** Onboarding: tên gọi → thu nhập tháng → xong, có hạn mức ngay |
+| "Mình" trung tính | Xưng **"Bé Tiền"**, gọi user theo salutation đã chọn. Có tính cách nhất quán |
 
-### Amendment — 08/07/2026 (founder decision)
+Hệ quả kỹ thuật cần lên kế hoạch (không làm trong tài liệu này):
 
-13. **Zalo đôn lên Phase 5.0-5.2** (October–December 2026), thay vì deferred post-Tết — OA đã sẵn sàng; Zalo là messaging app phổ thông nhất của segment 22-35 tại VN, mở bề mặt sử dụng organic trước Tết. *Sửa một phần decision #8 và #10 ở trên (phần Zalo).*
-14. **Encryption End-to-End dời thành Phase 5.3** (December 2026 – January 2027) — sau Zalo, nhưng vẫn giữ ràng buộc gốc: phải xong **trước** khi chi tiền growth Tết.
+- Convention "mọi chuỗi user-facing nằm trong `content/*.yaml`" phải được viết lại cho câu trả lời sinh bởi LLM: prompt persona, ví dụ mẫu và blocklist nằm trong `content/`, câu chữ cuối do model viết, có test persona tự động (`prompt-tester`).
+- Chi phí LLM mỗi user sẽ tăng so với mức $0.0005–$0.0062/tháng của V4. Kill criterion §2 (cost) cần ngưỡng mới. 🔓
+- Số liệu tiền **không bao giờ** do LLM tự tính — luôn lấy từ service, LLM chỉ diễn đạt.
+
+---
+
+## 📣 Kênh — vấn đề mở lớn nhất của V5 🔓
+
+"Gắt như cú Duolingo" cần **chủ động nhắn** user đã im lặng. Hiện trạng kênh:
+
+| Kênh | Nhắn chủ động được không | Ghi chú |
+|---|---|---|
+| Zalo OA | Chỉ trong 48h sau tin cuối của user, trần 8 tin | User chốt ngày đều thì cửa sổ luôn mở — bậc 1-3 chạy được. **Bậc 4-5 (bỏ > 48h) không gửi được** — đúng lúc cần gắt nhất |
+| Zalo ZNS | Được, trả phí, template duyệt trước | Founder đã loại 02/08/2026. V5 là lý do duy nhất đáng mở lại |
+| Telegram | Được, miễn phí, không giới hạn cửa sổ | Bị chặn ở VN 05/2025, truy cập lại được từ 09/07/2025 (không có thông báo chính thức gỡ chặn). Cohort hiện tại ở đây; độ phủ đại chúng thấp hơn Zalo |
+| App riêng (mobile/PWA) | Được, push miễn phí | Tốn công nhất; trên Android còn mở đường đọc thông báo biến động số dư |
+
+**Đề xuất:** giai đoạn thử chạy trên **Telegram** — kênh duy nhất chạy đủ 5 bậc của thang phản ứng mà không tốn phí — để đo xem vòng lặp có giữ được user không. Zalo chỉ giữ ở mức "còn sống" (smoke test). Chỉ quyết định mở rộng sang Zalo (chấp nhận giới hạn 48h hay mở lại ZNS) hoặc app riêng **sau khi** có số liệu streak — không xây bề mặt mới trước khi vòng lặp được chứng minh.
+
+---
+
+## 💰 Business Model V5 🔓
+
+Chưa chốt — V5 chưa có dữ liệu WTP. Nguyên tắc tạm giữ:
+
+- **Giữ tiền cơ bản miễn phí vĩnh viễn** (hạn mức, chốt ngày, chuỗi, nhắc). Thu phí của người đang cố tiết kiệm từng chục nghìn là ngược lời hứa.
+- **Neutrality giữ nguyên:** không hoa hồng, không bán sản phẩm tài chính. Người canh ví không được ăn tiền của bên muốn mở ví.
+- Hướng thu tiền sẽ thử sau gate: gói Pro (thử thách nâng cao, hỏi-trước-khi-mua không giới hạn, soi kèo), hoặc tài trợ B2B không gắn sản phẩm. Phase 5.7 Monetization **tạm dừng** đến khi qua gate V5-G1.
+- Founding Members: 50% lifetime discount khi có gói trả phí — giữ nguyên.
+
+---
+
+## 📋 Roadmap V5 (đề xuất — chưa đưa vào `phase-status.yaml`) 🔓
+
+> Nguyên tắc: đổi giọng và vòng lặp **trước**, trên code sẵn có; không mở thêm bề mặt mới cho đến khi vòng lặp giữ được user.
+
+| Thứ tự | Việc | Dựa trên | Ước lượng |
+|---|---|---|---|
+| V5-1 | **Conversation reset** — chat-first, trả lời ngắn do AI viết, giọng gắt-vui, onboarding 2 câu | intent classifier, `llm_service`, `tone_variants.yaml` | ~2 tuần |
+| V5-2 | **Vòng lặp giữ tiền** — hạn mức hôm nay, chốt ngày, chuỗi, tiền giữ được, thang phản ứng 5 bậc | `streak_service`, `empathy_engine`, `cashflow_forecaster` | ~2-3 tuần |
+| V5-3 | **Hỏi trước khi mua** + bật drift warning (4.7 E1) | Decision Engine, `drift_service` (flag OFF) | ~1-2 tuần |
+| V5-4 | **Soi kèo** (4.7 E2) — sau khi rà pháp lý câu chữ | Thiết kế 4.7, kill switch đã có | ~2 tuần |
+| V5-5 | Thử thách tuần + tâm trạng mascot | Badges 5.4 | ~2 tuần |
+
+**Tạm dừng:** 5.2 Zalo Mini App · 5.3 Encryption (vẫn bắt buộc trước khi chi tiền growth) · 5.7 Monetization · 6.0 Tết Launch (chỉ mở lại nếu V5-G1 qua trước Tết).
+**Giữ ở mức tối thiểu:** 5.1 Zalo parity — chỉ cần OA nhận/trả tin ổn định cho V5-1 và V5-2; không cần đóng đủ nhật ký soak.
+**Giữ nguyên, không đầu tư thêm:** Twin view, Decision queries, Mini App Telegram, Admin dashboard.
+
+---
+
+## 🎯 Success Metrics V5 + Gates 🔓
+
+**North star: số ngày giữ tiền mỗi user mỗi tuần** (ngày có chốt + trong hạn mức). Metric phụ: tỷ lệ user đạt chuỗi 7 ngày; D28 cohort mới; tiền giữ được trung bình.
+
+| Gate | Khi nào | Điều kiện qua (đề xuất) | Nếu không qua |
+|---|---|---|---|
+| **V5-G1 — Vòng lặp** | 4 tuần sau khi V5-2 lên, cohort mới n ≥ 20 | ≥ 40% đạt chuỗi 3 ngày; ≥ 25% đạt chuỗi 7 ngày | Vòng lặp không phải hook → dừng build, phỏng vấn 5 người bỏ |
+| **V5-G2 — Retention** | Khi cohort đủ tuổi D28 | D28 ≥ 20% | Bé Tiền về chế độ bảo trì. Không có V6 cùng công thức |
+| **V5-G3 — Gắt có hiệu quả** | Cùng lúc G1 | User ở mức gắt giữ chuỗi dài hơn mức dịu; tỷ lệ chặn/tắt nhắc < 15% | Hạ mặc định về gắt vừa/dịu; persona gắt không phải khác biệt |
+
+### Kill Criteria V5
+
+Giữ từ V4: §2 cost (ngưỡng tính lại), §3 bug rate, **§4 persona violation** (giờ quan trọng hơn: một câu gắt sỉ nhục user lọt ra = vi phạm), §8 soi-kèo one-strike (1 verdict sai gây thiệt hại → tắt trong 24h).
+
+Mới: **§9 — Gắt gây hại.** Một báo cáo user bị tổn thương thật vì câu gắt (nợ nần, bệnh tật, hoàn cảnh khó) → rà toàn bộ thang phản ứng trong 48h, bổ sung tình huống vào danh sách "biết lúc im".
+
+---
+
+## 🎨 Guiding Principles V5
+
+1. **Giữ tiền trước, mọi thứ khác sau** — feature nào không giúp user giữ thêm được tiền thì không build.
+2. **Giá trị trong một dòng chat** — nếu user phải mở menu hay điền form mới thấy giá trị, thiết kế sai.
+3. **Gắt mà thương** — thẳng về hành vi, không bao giờ về con người; có số hoặc có tiếng cười.
+4. **Tiền của user là điểm số** — không xu ảo, không vật phẩm, không leaderboard.
+5. **Bé Tiền không cầm tiền của ai** — và nói rõ điều đó.
+6. **Neutrality là moat** *(giữ V4)*.
+7. **Đo trên cohort mới, số tuyệt đối cạnh %** *(giữ V4)* — không đọc % trên n < 20.
+8. **Gates trước tiền, gates trước bề mặt mới** — không ZNS, không app riêng, không marketing trước V5-G1.
+9. **Số do service tính, lời do AI viết** — LLM không bao giờ tự tính tiền.
+
+---
+
+## 📝 Strategic Decisions Log (V5 — 12/12/2026)
+
+Founder chốt:
+
+1. **Vision mới:** "Bé Tiền giúp bạn giữ được tiền." Thay "Decision Engine / người đồng hành quản lý tài sản".
+2. **Gamify** việc giữ tiền.
+3. **Bé Tiền phải gắt** trong chuyện giữ tiền — hình mẫu: cú Duolingo.
+4. **Đổi cách giao tiếp:** đơn giản hơn, thân thiện hơn, AI hơn.
+
+Chờ founder ký (🔓):
+
+5. Tone dial 3 mức, mặc định *gắt vừa*.
+6. Kênh cho tin nhắc ngoài cửa sổ 48h: ZNS, app riêng, hay chấp nhận im.
+7. Thứ tự roadmap V5-1 → V5-5 và danh sách phase tạm dừng; cập nhật `phase-status.yaml`.
+8. Ngưỡng gate V5-G1/G2/G3 và ngưỡng cost mới.
+9. Business model sau gate.
+10. Soi kèo: ai rà pháp lý câu chữ.
 
 ---
 
 ## 📝 Changelog
 
-**V4 (current):** Post-soft-launch pivot (07/2026)
-- Segment: cắt Mass Affluent → 22-35 builders (Level 0→1)
-- Twin: Future Vision → Decision Engine (4 decision moments trên engine sẵn có)
-- Độ nét meter, paywall decisions, affiliate deferred, GTM young channels, gates + kill criteria mới
-- Pivot rationale: [MIGRATION_NOTES_V3_TO_V4.md](../archive/MIGRATION_NOTES_V3_TO_V4.md)
-- *Amendment 08/07/2026:* Zalo đôn lên 5.0-5.2 (OA sẵn sàng), Encryption dời thành 5.3 (vẫn trước growth spend Tết)
+**V5 (current):** Giữ Tiền (12/2026) — expense-first theo §1′ của V4; vòng lặp hằng ngày + streak; persona gắt mà thương; chat-first do AI viết. Rationale: [MIGRATION_NOTES_V4_TO_V5.md](../archive/MIGRATION_NOTES_V4_TO_V5.md).
 
-**V3:** [archived](../archive/strategy-v3.md) — Financial Twin differentiator, pricing 68/168 volume play, Tết 2027 roadmap. Superseded vì soft-launch data phủ nhận segment + passive-prediction hook.
+**V4:** [archived](../archive/strategy-v4.md) — Decision Engine cho segment 22-35; 4 decision moments, độ nét, paywall decisions. Superseded vì decision moments quá thưa, không có dữ liệu tự động, và niềm tin không đủ để user khai tài sản.
 
-**V2:** [archived](../archive/strategy-v2.md) — Pivot to Personal CFO positioning (wealth-first instead of expense-first)
+**V3:** [archived](../archive/strategy-v3.md) — Financial Twin differentiator, pricing 68/168.
 
-**V1:** [archived](../archive/strategy-v1.md) — Original "Finance Assistant" strategy (expense tracking focus)
+**V2:** [archived](../archive/strategy-v2.md) — Personal CFO positioning (wealth-first).
 
-> **Note for future-Phuong:** Khi tạo V5, follow same pattern: archive current strategy.md → strategy-v4.md, create MIGRATION_NOTES_V4_TO_V5.md, never delete. Và nhớ §1′: nếu retention line trip lần nữa trên cohort mới, câu trả lời không phải là một bản strategy V5 đẹp hơn.
+**V1:** [archived](../archive/strategy-v1.md) — "Finance Assistant" (expense tracking focus).
+
+> **Note for future-Phuong:** V5 quay về expense-first như V1, nhưng với một nhân vật và một vòng lặp mà V1 không có. Nếu V5-G2 không qua, đừng viết V6 — xem §V5-G2.
 
 ---
 
-**Từ đây, mỗi quyết định optimize cho một thứ: người trẻ Việt ra quyết định tiền bạc tốt hơn — và quay lại tuần sau để ra quyết định tiếp theo. 🧭💚**
+**Từ đây, mỗi quyết định optimize cho một thứ: cuối tháng, user còn giữ được nhiều tiền hơn tháng trước — và Bé Tiền là lý do. 🦉💚**
