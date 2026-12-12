@@ -140,7 +140,7 @@ Hệ quả kỹ thuật cần lên kế hoạch (không làm trong tài liệu n
 
 ---
 
-## 📣 Kênh — vấn đề mở lớn nhất của V5 🔓
+## 📣 Kênh — Telegram trước, Zalo sau
 
 "Gắt như cú Duolingo" cần **chủ động nhắn** user đã im lặng. Hiện trạng kênh:
 
@@ -148,10 +148,10 @@ Hệ quả kỹ thuật cần lên kế hoạch (không làm trong tài liệu n
 |---|---|---|
 | Zalo OA | Chỉ trong 48h sau tin cuối của user, trần 8 tin | User chốt ngày đều thì cửa sổ luôn mở — bậc 1-3 chạy được. **Bậc 4-5 (bỏ > 48h) không gửi được** — đúng lúc cần gắt nhất |
 | Zalo ZNS | Được, trả phí, template duyệt trước | Founder đã loại 02/08/2026. V5 là lý do duy nhất đáng mở lại |
-| Telegram | Được, miễn phí, không giới hạn cửa sổ | Bị chặn ở VN 05/2025, truy cập lại được từ 09/07/2025 (không có thông báo chính thức gỡ chặn). Cohort hiện tại ở đây; độ phủ đại chúng thấp hơn Zalo |
+| Telegram | Được, miễn phí, không giới hạn cửa sổ | Bị chặn ở VN 05/2025, truy cập lại được từ 09/07/2025; hiện không bị chặn (founder xác nhận 13/12/2026). Cohort hiện tại ở đây; độ phủ đại chúng thấp hơn Zalo |
 | App riêng (mobile/PWA) | Được, push miễn phí | Tốn công nhất; trên Android còn mở đường đọc thông báo biến động số dư |
 
-**Đề xuất:** giai đoạn thử chạy trên **Telegram** — kênh duy nhất chạy đủ 5 bậc của thang phản ứng mà không tốn phí — để đo xem vòng lặp có giữ được user không. Zalo chỉ giữ ở mức "còn sống" (smoke test). Chỉ quyết định mở rộng sang Zalo (chấp nhận giới hạn 48h hay mở lại ZNS) hoặc app riêng **sau khi** có số liệu streak — không xây bề mặt mới trước khi vòng lặp được chứng minh.
+**Chốt 13/12/2026 (founder):** giai đoạn thử chạy trên **Telegram** — kênh duy nhất chạy đủ 5 bậc của thang phản ứng mà không tốn phí — để đo xem vòng lặp có giữ được user không. Zalo chỉ giữ ở mức "còn sống" (smoke test). Chỉ quyết định mở rộng sang Zalo (chấp nhận giới hạn 48h hay mở lại ZNS) hoặc app riêng **sau khi** có số liệu streak — không xây bề mặt mới trước khi vòng lặp được chứng minh.
 
 ---
 
@@ -228,7 +228,7 @@ Founder chốt:
 Chờ founder ký (🔓):
 
 5. Tone dial 3 mức, mặc định *gắt vừa*.
-6. Kênh cho tin nhắc ngoài cửa sổ 48h: ZNS, app riêng, hay chấp nhận im.
+6. Kênh khi mở rộng sang Zalo, cho tin nhắc ngoài cửa sổ 48h: ZNS, app riêng, hay chấp nhận im. *(Kênh thử nghiệm đã chốt 13/12/2026: Telegram trước, Zalo là bước mở rộng sau.)*
 7. Thứ tự roadmap V5-1 → V5-5 và danh sách phase tạm dừng; cập nhật `phase-status.yaml`.
 8. Ngưỡng gate V5-G1/G2/G3 và ngưỡng cost mới.
 9. Business model sau gate.
