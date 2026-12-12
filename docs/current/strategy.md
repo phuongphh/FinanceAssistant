@@ -148,10 +148,10 @@ Hệ quả kỹ thuật cần lên kế hoạch (không làm trong tài liệu n
 |---|---|---|
 | Zalo OA | Chỉ trong 48h sau tin cuối của user, trần 8 tin | User chốt ngày đều thì cửa sổ luôn mở — bậc 1-3 chạy được. **Bậc 4-5 (bỏ > 48h) không gửi được** — đúng lúc cần gắt nhất |
 | Zalo ZNS | Được, trả phí, template duyệt trước | Founder đã loại 02/08/2026. V5 là lý do duy nhất đáng mở lại |
-| Telegram | Được, miễn phí | Bị yêu cầu chặn ở VN từ 05/2025; cohort hiện tại vẫn ở đây |
+| Telegram | Được, miễn phí, không giới hạn cửa sổ | Bị chặn ở VN 05/2025, truy cập lại được từ 09/07/2025 (không có thông báo chính thức gỡ chặn). Cohort hiện tại ở đây; độ phủ đại chúng thấp hơn Zalo |
 | App riêng (mobile/PWA) | Được, push miễn phí | Tốn công nhất; trên Android còn mở đường đọc thông báo biến động số dư |
 
-**Đề xuất:** giai đoạn thử chạy trên Zalo (trong cửa sổ 48h) + Telegram cho cohort cũ, đo xem vòng lặp có giữ được user không. Chỉ quyết định ZNS hay app riêng **sau khi** có số liệu streak — không xây app trước khi vòng lặp được chứng minh.
+**Đề xuất:** giai đoạn thử chạy trên **Telegram** — kênh duy nhất chạy đủ 5 bậc của thang phản ứng mà không tốn phí — để đo xem vòng lặp có giữ được user không. Zalo chỉ giữ ở mức "còn sống" (smoke test). Chỉ quyết định mở rộng sang Zalo (chấp nhận giới hạn 48h hay mở lại ZNS) hoặc app riêng **sau khi** có số liệu streak — không xây bề mặt mới trước khi vòng lặp được chứng minh.
 
 ---
 
