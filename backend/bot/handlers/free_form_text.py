@@ -299,6 +299,18 @@ async def classify_and_dispatch(
     if not text or not text.strip():
         return None
 
+    from backend.services.keeper.chat import handle_keeper_text
+
+    keeper_reply = await handle_keeper_text(db, user, text)
+    if keeper_reply is not None:
+        await send_message(chat_id, keeper_reply)
+        return DispatchOutcome(
+            text=keeper_reply,
+            kind="keeper",
+            intent=IntentType.UNCLEAR,
+            confidence=1.0,
+        )
+
     started = time.perf_counter()
     await pending_action.clear_if_expired(db, user)
     state = pending_action.get_active(user)

@@ -376,6 +376,18 @@ async def handle_transaction_callback(
     if not data:
         return False
 
+    if data == "keeper:no_spend":
+        from backend.services.keeper.chat import no_spend_for_user
+
+        _fu = callback_query.get("from") or {}
+        _tid = _fu.get("id")
+        _chat = (callback_query.get("message") or {}).get("chat", {}).get("id")
+        _user = await get_user_by_telegram_id(db, _tid) if _tid else None
+        if _user is not None and _chat is not None:
+            await send_message(_chat, await no_spend_for_user(db, _user))
+        await answer_callback(callback_query["id"])
+        return True
+
     if (
         data.startswith("txsrc:")
         or data.startswith("txsrc_wallet:")
