@@ -253,6 +253,41 @@ class DevDeployTests(unittest.TestCase):
         self.assertIn("test bot", log["refused"])
         self.assertEqual(sh(self.runtime, "git", "rev-parse", "HEAD"), self.first)
 
+    def test_unconfirmed_bot_blocks_before_anything_moves(self):
+        real = self.host.http
+        self.host.http = lambda url, timeout=10: (None, b"") if "getMe" in url else real(url, timeout)
+        second = self.publish({"backend/main.py": "two\n"})
+        code, log = self.call("apply", second)
+        self.assertEqual(code, 1)
+        self.assertIn("could not confirm", log["refused"])
+        self.assertEqual(sh(self.runtime, "git", "rev-parse", "HEAD"), self.first)
+        self.assertEqual([c for c in self.host.commands if "kickstart" in c], [])
+
+    def test_failed_pip_is_retried_on_the_next_apply(self):
+        second = self.publish({"backend/requirements.txt": "fastapi==2\n"})
+        self.host.fail.add("pip")
+        code, log = self.call("apply", second)
+        self.assertEqual(code, 1)
+        self.assertIn("pip install failed", log["problems"][0])
+        self.assertEqual(sh(self.runtime, "git", "rev-parse", "HEAD"), second)  # already pinned
+        self.host.fail.clear()
+        self.host.commands.clear()
+        code, planned = self.call("plan", second)
+        self.assertTrue(planned["requirements_changed"])
+        code, log = self.call("apply", second)
+        self.assertEqual((code, log["ok"]), (0, True), log)
+        self.assertEqual(sum(" pip " in " ".join(c) for c in self.host.commands), 2)
+        self.assertFalse(self.call("plan", second)[1]["requirements_changed"])
+
+    def test_backup_uses_the_same_docker_endpoint(self):
+        import os
+        from unittest.mock import patch
+        with patch.dict(os.environ, {"DOCKER_HOST": "unix:///dev.sock", "DOCKER_CONTEXT": "dev"}):
+            env = deploy.Host().environment()
+        self.assertEqual((env["DOCKER_HOST"], env["DOCKER_CONTEXT"]), ("unix:///dev.sock", "dev"))
+        import inspect
+        self.assertIn("self.environment()", inspect.getsource(deploy.Host.dump))
+
     def test_two_migration_heads_block(self):
         second = self.publish({"alembic/versions/b.py": migration("r2", "r1"),
                                "alembic/versions/c.py": migration("r3", "r1")})

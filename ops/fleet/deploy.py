@@ -78,11 +78,15 @@ class Host:
     def which(self, name):
         return shutil.which(name, path=self.path)
 
-    def run(self, argv, *, cwd=None, timeout=120):
+    def environment(self):
+        """The same Docker endpoint for reading and for the backup: a dump from another daemon is no backup."""
         env = {k: os.environ[k] for k in ("HOME", "DOCKER_HOST", "DOCKER_CONTEXT", "LC_ALL") if k in os.environ}
         env["PATH"] = self.path
+        return env
+
+    def run(self, argv, *, cwd=None, timeout=120):
         try:
-            return subprocess.run(argv, capture_output=True, text=True, timeout=timeout, env=env,
+            return subprocess.run(argv, capture_output=True, text=True, timeout=timeout, env=self.environment(),
                                   cwd=str(cwd) if cwd else None)
         except FileNotFoundError:
             raise Refused(f"{argv[0]} is not installed") from None
@@ -92,7 +96,7 @@ class Host:
     def dump(self, argv, destination, *, timeout=600):
         with open(destination, "wb") as out:
             result = subprocess.run(argv, stdout=out, stderr=subprocess.PIPE, timeout=timeout,
-                                    env={"PATH": self.path, "HOME": os.environ.get("HOME", "/")})
+                                    env=self.environment())
         return result.returncode
 
     def http(self, url, timeout=10):
@@ -388,13 +392,18 @@ def public_base(cfg):
 
 
 def bot_problem(host, cfg):
-    """(blocker, warning): Dev must talk to its own test bot, never another one."""
+    """Why Dev's token is not proven to be its own test bot, or None.
+
+    Unproven blocks like a mismatch: the backend registers commands and the menu button
+    with whatever token it holds as soon as it starts, before any later check could object.
+    """
     me = telegram(host, cfg, "getMe")
     if me is None:
-        return None, "could not ask Telegram which bot Dev's token belongs to"
+        return ("could not confirm with Telegram that Dev's TELEGRAM_BOT_TOKEN is the registered Dev test bot; "
+                "nothing is deployed until it is confirmed")
     if me.get("id") != cfg["bot_id"]:
-        return "Dev's TELEGRAM_BOT_TOKEN is not the registered Dev test bot; nothing is deployed onto another bot", None
-    return None, None
+        return "Dev's TELEGRAM_BOT_TOKEN is not the registered Dev test bot; nothing is deployed onto another bot"
+    return None
 
 
 # --------------------------------------------------------------------- plan
@@ -446,16 +455,15 @@ def plan(host, source, home, target, *, allow_older_code=False):
                         "; this is a rollback, use `rollback`"))
         else:
             to_apply = sorted(ancestors(graph, tips) - ancestors(graph, done))
-    blocker, warning = bot_problem(host, cfg)
+    blocker = bot_problem(host, cfg)
     if blocker:
         blockers.append(blocker)
-    if warning:
-        warnings.append(warning)
+    wanted = blob(host, source, target, REQUIREMENTS)
     return {"command": "plan", "ok": not blockers, "target": target, "running": current,
             "already_there": current == target and head == target, "checkout": head,
             "migrations_to_apply": to_apply,
-            "requirements_changed": bool(head) and blob(host, cfg["runtime"], head, REQUIREMENTS)
-            != blob(host, source, target, REQUIREMENTS),
+            "requirements_changed": requirements_pending(home, cfg, wanted,
+                                                         blob(host, cfg["runtime"], head, REQUIREMENTS) if head else None),
             "services": service_states(host, cfg), "url": public_base(cfg) or None,
             "blockers": blockers, "warnings": warnings}
 
@@ -497,15 +505,48 @@ def environments(cfg):
     return [cfg["runtime"] / name for name in ("venv", ".venv") if (cfg["runtime"] / name / "bin/python").exists()]
 
 
-def install(host, cfg):
+def installed(home):
+    """{virtualenv name: blob id of the requirements file last installed into it completely}."""
+    try:
+        value = json.loads((Path(home) / "requirements.json").read_text())
+        return value if isinstance(value, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def requirements_pending(home, cfg, wanted, at_head):
+    """Whether some virtualenv does not hold the commit's requirements.
+
+    Asked of the record this tool keeps per virtualenv, not of the checkout: after a failed
+    `pip install` the checkout is already at the commit, and a retry must install again.
+    Before the first recorded install, the hand-run checkout is taken as installed.
+    """
+    record = installed(home)
+    return any(record.get(env.name, at_head) != wanted for env in environments(cfg))
+
+
+def note_installed(home, name, value):
+    record = installed(home)
+    record[name] = value
+    path = Path(home) / "requirements.json"
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(record, indent=2, sort_keys=True))
+    temp.replace(path)
+
+
+def install(host, home, cfg, wanted):
     found = environments(cfg)
     if not found:
         raise Refused(f"{cfg['runtime']} has no venv/ or .venv/ to install requirements into")
     for env in found:
+        if installed(home).get(env.name) == wanted:
+            continue
+        note_installed(home, env.name, None)  # incomplete until pip ends well
         done = host.run([str(env / "bin/python"), "-m", "pip", "install", "--quiet", "--disable-pip-version-check",
                          "-r", str(cfg["runtime"] / REQUIREMENTS)], cwd=cfg["runtime"], timeout=1800)
         if done.returncode:
             return f"pip install failed in {env.name}: " + (done.stderr or "")[-300:]
+        note_installed(home, env.name, wanted)
     return None
 
 
@@ -565,7 +606,9 @@ def _deploy(host, source, home, target, *, rollback):
     if migrating:
         log["backup"] = backup(host, home, cfg, planned["running"])
     pin(host, source, cfg, target)
-    problem = install(host, cfg) if planned["requirements_changed"] else None
+    problem = None
+    if planned["requirements_changed"]:
+        problem = install(host, home, cfg, blob(host, source, target, REQUIREMENTS))
     if problem is None and migrating:
         problem = migrate(host, cfg)
         log["migrated"] = planned["migrations_to_apply"] if problem is None else []
@@ -662,9 +705,9 @@ def verify(host, source, home, target, *, cfg=None):
                         + ") and no deployment recorded what it holds")
     elif missing:
         problems.append("migrations not applied: " + ", ".join(missing))
-    blocker, warning = bot_problem(host, cfg)
-    checks["isolation"] = not blocker and not warning and not env_problems(cfg)
-    problems += [p for p in (blocker, warning) if p] + env_problems(cfg)
+    blocker = bot_problem(host, cfg)
+    checks["isolation"] = not blocker and not env_problems(cfg)
+    problems += ([blocker] if blocker else []) + env_problems(cfg)
     base = public_base(cfg)
     status, body = host.http(base + "/miniapp/api/version") if base else (None, b"")
     try:
