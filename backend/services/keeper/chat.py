@@ -169,6 +169,13 @@ async def _set_limit(db, user, kind: str, amount_text: str) -> str:
     return f"Đã cập nhật thành {_fmt(amount)} mỗi tháng."
 
 
+async def is_setup_active(db: AsyncSession, user) -> bool:
+    if not get_settings().keeper_loop_enabled:
+        return False
+    limit = await _get_limit(db, user)
+    return bool(limit is not None and limit.setup_state)
+
+
 async def no_spend_for_user(db: AsyncSession, user) -> str:
     limit = await _get_limit(db, user)
     income = _income(user, limit)
@@ -215,6 +222,12 @@ async def handle_keeper_text(db: AsyncSession, user, text: str) -> str | None:
     if kind == "reminders_on":
         lim = await _get_limit(db, user, create=True)
         lim.reminders_enabled = True
+        streak = await db.get(KeeperStreak, user.id)
+        if streak is not None:
+            streak.stopped = False
+            streak.ladder_step = 0
+            streak.silent_since = None
+            streak.last_activity_date = datetime.now(_TZ).date()
         await db.flush()
         return "Đã bật nhắc lại rồi nhé."
     if kind == "no_spend":

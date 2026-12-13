@@ -51,6 +51,9 @@ from backend.services.telegram_service import send_chat_action, send_message
 
 logger = logging.getLogger(__name__)
 
+# Keeper replies are terminal: callers must not fall through to parsers.
+OUTCOME_EXECUTED_KEEPER = "keeper"
+
 
 # Eagerly construct so the YAML patterns load once at import time
 # rather than once per request. Tests can swap them via
@@ -306,7 +309,7 @@ async def classify_and_dispatch(
         await send_message(chat_id, keeper_reply)
         return DispatchOutcome(
             text=keeper_reply,
-            kind="keeper",
+            kind=OUTCOME_EXECUTED_KEEPER,
             intent=IntentType.UNCLEAR,
             confidence=1.0,
         )
