@@ -1,0 +1,207 @@
+"""Silence reminder ladder for the keeper loop (5 steps).
+
+Pure decision function ``next_ladder_step`` plus async orchestration.
+Services flush only; the caller commits.
+"""
+from __future__ import annotations
+
+import logging
+import uuid
+from dataclasses import dataclass
+from datetime import date, datetime, time
+from zoneinfo import ZoneInfo
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from backend import analytics
+from backend.jobs.check_empathy_triggers import _is_quiet_hour
+from backend.models.keeper import KeeperLimit, KeeperReminderLog, KeeperStreak
+from backend.services.notifier_resolver import resolve_targets
+
+logger = logging.getLogger(__name__)
+
+LOCAL_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
+MAX_REMINDERS_PER_DAY = 2
+
+EVENT_STEP_SENT = "reminder_step_sent"
+EVENT_REMINDERS_DISABLED = "reminders_disabled"
+
+# step -> (silent_day, slot_start, slot_end_exclusive)
+SLOTS: dict[int, tuple[int, time, time]] = {
+    1: (1, time(20, 0), time(21, 0)),
+    2: (1, time(21, 30), time(22, 0)),
+    3: (2, time(20, 0), time(21, 0)),
+    4: (4, time(20, 0), time(21, 0)),
+    5: (7, time(20, 0), time(21, 0)),
+}
+
+MESSAGES: dict[str, dict[int, str]] = {
+    "strict": {
+        1: "Hôm nay chưa thấy bạn ghi gì. Hôm nay bạn có tiêu gì không? Nếu không thì bấm nút 'Không tiêu gì' nhé.",
+        2: "Vẫn chưa thấy bạn ghi gì hôm nay. Bấm 'Không tiêu gì' nếu hôm nay bạn không chi nhé.",
+        3: "Chuỗi giữ tiền của bạn đã đứt rồi. Quay lại ghi một khoản để bắt đầu lại nhé.",
+        4: "4 ngày rồi chưa thấy bạn ghi gì. Ví của bạn đang chờ đó, ghi một khoản đi nào.",
+        5: "7 ngày rồi bạn chưa ghi gì. Mình sẽ ngừng nhắc bạn từ giờ. Khi nào muốn quay lại, cứ nhắn mình nhé.",
+    },
+    "gentle": {
+        1: "Hôm nay bạn có tiêu gì không nhỉ? Nếu không thì bấm 'Không tiêu gì' giúp mình nhé.",
+        2: "Nhẹ nhàng nhắc bạn một chút: hôm nay chưa có ghi chép nào. Bấm 'Không tiêu gì' nếu bạn không chi nhé.",
+        3: "Chuỗi giữ tiền đã ngắt quãng rồi, không sao cả. Mình bắt đầu lại cùng bạn nhé.",
+        4: "Mình nhớ bạn! Khi nào tiện, ghi giúp mình một khoản nhé.",
+        5: "Đã một tuần rồi, mình sẽ tạm ngừng nhắc để không làm phiền bạn. Khi nào cần, cứ nhắn mình nhé.",
+    },
+}
+
+STOP_COPY = "Ok, mình sẽ không nhắc nữa. Khi nào cần, nhắn 'Nhắc lại đi' nhé."
+RESUME_COPY = "Ok, mình sẽ nhắc lại như trước nhé."
+
+NO_SPEND_KEYBOARD = {
+    "inline_keyboard": [[{"text": "Không tiêu gì", "callback_data": "keeper:no_spend"}]]
+}
+
+
+@dataclass(frozen=True)
+class LadderState:
+    last_activity_date: date | None
+    ladder_step: int = 0
+    stopped: bool = False
+    reminders_enabled: bool = True
+    tone: str | None = None
+    sent_today: int = 0
+
+
+def _tone(pref: str | None) -> str:
+    return "gentle" if pref == "gentle" else "strict"
+
+
+def next_ladder_step(state: LadderState, now_local: datetime) -> int | None:
+    """Return the step to send now, or None. Pure; clock injected."""
+    if state.stopped or not state.reminders_enabled:
+        return None
+    if state.last_activity_date is None:
+        return None
+    if state.sent_today >= MAX_REMINDERS_PER_DAY:
+        return None
+    if _is_quiet_hour(now_local):
+        return None
+    silent_days = (now_local.date() - state.last_activity_date).days
+    t = now_local.time()
+    for step, (day, start, end) in SLOTS.items():
+        if step == 4 and state.tone == "gentle":
+            continue
+        if step <= state.ladder_step:
+            continue
+        if silent_days == day and start <= t < end:
+            return step
+    return None
+
+
+def _to_local(now: datetime) -> datetime:
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=LOCAL_TZ)
+    return now.astimezone(LOCAL_TZ)
+
+
+async def run_ladder_for_user(db: AsyncSession, user, now: datetime) -> int | None:
+    """Send the due ladder step for ``user`` if any. Returns step sent."""
+    now_local = _to_local(now)
+    streak = await db.get(KeeperStreak, user.id)
+    if streak is None:
+        return None
+    limit = await db.get(KeeperLimit, user.id)
+    enabled = True if limit is None else bool(limit.reminders_enabled)
+    today = now_local.date()
+    sent_today = int(
+        (
+            await db.execute(
+                select(func.count())
+                .select_from(KeeperReminderLog)
+                .where(
+                    KeeperReminderLog.user_id == user.id,
+                    KeeperReminderLog.day == today,
+                )
+            )
+        ).scalar()
+        or 0
+    )
+    tone = _tone(getattr(user, "tone_preference", None))
+    state = LadderState(
+        last_activity_date=streak.last_activity_date,
+        ladder_step=streak.ladder_step or 0,
+        stopped=bool(streak.stopped),
+        reminders_enabled=enabled,
+        tone=tone,
+        sent_today=sent_today,
+    )
+    step = next_ladder_step(state, now_local)
+    if step is None:
+        return None
+    targets = resolve_targets(user)
+    delivered = False
+    for target in targets:
+        try:
+            result = await target.notifier.send_message(
+                int(target.target_id) if target.channel == "telegram" else target.target_id,
+                MESSAGES[tone][step],
+                reply_markup=NO_SPEND_KEYBOARD if step <= 2 else None,
+            )
+        except Exception:
+            logger.exception("ladder: send failed user=%s step=%s", user.id, step)
+            continue
+        if result is not None:
+            delivered = True
+    if not delivered:
+        return None
+    db.add(KeeperReminderLog(user_id=user.id, day=today, step=step, sent_at=now))
+    streak.ladder_step = step
+    if step == 5:
+        streak.stopped = True
+    await db.flush()
+    await analytics.atrack(
+        EVENT_STEP_SENT, user_id=user.id, properties={"step": step, "tone": tone}
+    )
+    if step == 5:
+        await analytics.atrack(
+            EVENT_REMINDERS_DISABLED, user_id=user.id, properties={"reason": "ladder_end"}
+        )
+    return step
+
+
+async def on_user_activity(db: AsyncSession, user_id: uuid.UUID, day: date) -> None:
+    """User messaged: reset silence; restart loop at streak 0 if stopped."""
+    streak = await db.get(KeeperStreak, user_id)
+    if streak is None:
+        return
+    if streak.stopped:
+        streak.stopped = False
+        streak.current = 0
+    streak.last_activity_date = day
+    streak.silent_since = None
+    streak.ladder_step = 0
+    await db.flush()
+
+
+async def stop_reminders(db: AsyncSession, user_id: uuid.UUID) -> str:
+    limit = await db.get(KeeperLimit, user_id)
+    if limit is None:
+        limit = KeeperLimit(user_id=user_id, reminders_enabled=False)
+        db.add(limit)
+    else:
+        limit.reminders_enabled = False
+    await db.flush()
+    await analytics.atrack(
+        EVENT_REMINDERS_DISABLED, user_id=user_id, properties={"reason": "user_request"}
+    )
+    return STOP_COPY
+
+
+async def resume_reminders(db: AsyncSession, user_id: uuid.UUID) -> str:
+    limit = await db.get(KeeperLimit, user_id)
+    if limit is None:
+        limit = KeeperLimit(user_id=user_id, reminders_enabled=True)
+        db.add(limit)
+    else:
+        limit.reminders_enabled = True
+    await db.flush()
+    return RESUME_COPY
