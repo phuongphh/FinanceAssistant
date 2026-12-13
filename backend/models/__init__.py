@@ -104,6 +104,12 @@ from backend.models.decision_query_log import (
 )
 from backend.models.media_object import TOKEN_HASH_LENGTH, MediaObject
 from backend.models.social_buzz_item import SocialBuzzItem
+from backend.models.keeper import (
+    KeeperDay,
+    KeeperLimit,
+    KeeperReminderLog,
+    KeeperStreak,
+)
 
 __all__ = [
     "User",
@@ -208,4 +214,8 @@ __all__ = [
     "TOKEN_HASH_LENGTH",
     # Hóng hớt (#1061)
     "SocialBuzzItem",
+    "KeeperLimit",
+    "KeeperStreak",
+    "KeeperDay",
+    "KeeperReminderLog",
 ]
