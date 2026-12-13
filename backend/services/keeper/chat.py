@@ -16,7 +16,7 @@ from backend.models.expense import Expense
 from backend.models.keeper import KeeperLimit, KeeperStreak
 from backend.services.keeper.allowance import compute_allowance, spent_before
 from backend.services.keeper.amounts import parse_vn_amount
-from backend.services.keeper.streak import close_day, kept_this_month
+from backend.services.keeper.streak import SENSITIVE_CATEGORIES, close_day, kept_this_month
 
 _TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 
@@ -38,7 +38,7 @@ def classify_keeper_text(text: str) -> tuple[str, str] | None:
     t = _norm(text)
     if not t:
         return None
-    if "khong tieu gi" in t and "hom nay" in t:
+    if re.fullmatch(r"(?:hom nay )?(?:minh |toi |em )?(?:hom nay )?khong tieu gi(?: ca| het| hom nay)?", t):
         return ("no_spend", "")
     if "dung nhac" in t or "tat nhac" in t:
         return ("reminders_off", "")
@@ -127,6 +127,9 @@ async def _today_spent(db, user_id: uuid.UUID, today) -> Decimal:
                 Expense.expense_date == today,
                 Expense.transaction_type == "expense",
                 Expense.deleted_at.is_(None),
+                func.lower(func.coalesce(Expense.category, "")).not_in(
+                    list(SENSITIVE_CATEGORIES)
+                ),
             )
         )
     ).scalar_one()
@@ -187,6 +190,12 @@ async def no_spend_for_user(db: AsyncSession, user) -> str:
             income, limit.monthly_savings, limit.fixed_costs or Decimal(0), prior, today
         )
     res = await close_day(db, user.id, today, allowance, no_spend_pressed=True)
+    streak_row = await db.get(KeeperStreak, user.id)
+    if streak_row is not None:
+        streak_row.last_activity_date = today
+        streak_row.ladder_step = 0
+        streak_row.silent_since = None
+        await db.flush()
     return f"Ghi nhận hôm nay không tiêu gì. Chuỗi giữ tiền: {res.streak} ngày."
 
 
