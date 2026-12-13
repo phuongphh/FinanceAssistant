@@ -1,0 +1,125 @@
+morning:
+  - "{salutation} ơi, hôm nay Bé Tiền cho {salutation} tiêu {allowance}. Giữ được nha!"
+  - "Sáng rồi, {salutation}. Hôm nay mình còn {allowance} để tiêu, Bé Tiền trông chừng giúp."
+  - "Dậy chưa {salutation}? Hạn mức hôm nay là {allowance}, giữ ví vui nha."
+close_kept:
+  - "Giữ được rồi {salutation}! Hôm nay dư {left}, chuỗi lên {streak} ngày."
+  - "Hôm nay {salutation} giữ được {left}. Chuỗi {streak} ngày rồi, Bé Tiền khen."
+  - "Bé Tiền chấm hôm nay: giữ được {left}. Chuỗi {streak} ngày nha {salutation}."
+close_broken:
+  - "Hôm nay lố {over} rồi {salutation}. Mai mình làm lại nha."
+  - "Bé Tiền hơi tiếc: vượt hạn mức {over}. Mai giữ lại được mà {salutation}."
+  - "Ví hơi đau chút, lố {over}. Mai Bé Tiền với {salutation} làm lại nhé."
+milestone_3:
+  - "3 ngày giữ tiền liền rồi {salutation}! Bé Tiền mừng ghê."
+  - "Chuỗi 3 ngày, {salutation} đỉnh thật. Cứ thế nha."
+  - "Ba ngày liên tiếp giữ được tiền. Bé Tiền tự hào về {salutation}."
+milestone_7:
+  - "7 ngày liền, trọn một tuần giữ tiền {salutation} ơi!"
+  - "Chuỗi 7 ngày rồi, Bé Tiền vỗ tay cho {salutation}."
+  - "Một tuần giữ được ví, {salutation} làm tốt lắm."
+milestone_14:
+  - "14 ngày liền, hai tuần giữ tiền {salutation} ơi!"
+  - "Chuỗi 14 ngày rồi, Bé Tiền nể {salutation} luôn."
+  - "Hai tuần giữ được ví, {salutation} quá đỉnh."
+milestone_30:
+  - "30 ngày liền, trọn một tháng giữ tiền {salutation} ơi!"
+  - "Chuỗi 30 ngày rồi, Bé Tiền xin cúi chào {salutation}."
+  - "Một tháng giữ được ví, {salutation} thật sự giỏi."
+expense_ok:
+  - "Ghi rồi {salutation}. Hôm nay còn {remaining}."
+  - "Bé Tiền nhận khoản này. Còn lại {remaining} cho hôm nay nha."
+  - "Xong {salutation}, hôm nay còn {remaining} để tiêu."
+expense_over:
+  - "Khoản này vượt hạn mức hôm nay {over} rồi {salutation}."
+  - "Ối, lố {over} so với hôm nay rồi. Bé Tiền hơi xót ví."
+  - "Vượt {over} rồi {salutation}, mai mình giữ lại nha."
+expense_sensitive_warm:
+  - "Khoản này quan trọng, Bé Tiền không tính vào hạn mức đâu {salutation}."
+  - "Việc cần thì cứ lo {salutation}, Bé Tiền không tính khoản này."
+  - "Bé Tiền hiểu mà, khoản này không ảnh hưởng chuỗi của {salutation}."
+remaining_today:
+  - "Hôm nay {salutation} còn {remaining} để tiêu."
+  - "Còn {remaining} cho hôm nay thôi nha {salutation}."
+  - "Bé Tiền tính rồi: hôm nay còn {remaining}."
+kept_month:
+  - "Tháng này {salutation} đã giữ được {amount} rồi."
+  - "Cộng các ngày giữ được, tháng này dư {amount} nha {salutation}."
+  - "Bé Tiền đếm giúp: tháng này giữ được {amount}."
+month_summary:
+  - "Tháng này {salutation} giữ được {kept_days} ngày, dư {amount}."
+  - "Tổng kết tháng: {kept_days} ngày giữ được, tiết kiệm {amount}."
+  - "Bé Tiền tổng kết: {kept_days} ngày giữ tiền, dư {amount} nha {salutation}."
+ladder_1:
+  default:
+    - "{salutation} ơi, hôm nay chưa ghi gì hết nè."
+    - "Bé Tiền chưa thấy khoản nào hôm nay, {salutation} ghi giúp nha."
+    - "Quên ghi hả {salutation}? Chỉ cần vài giây thôi."
+  gentle:
+    - "Hôm nay {salutation} có tiêu gì không? Ghi nhẹ cho Bé Tiền nha."
+    - "Bé Tiền nhắc nhẹ, {salutation} nhớ ghi chi tiêu hôm nay nha."
+    - "Khi nào rảnh {salutation} ghi giúp Bé Tiền nhé."
+ladder_2:
+  default:
+    - "Bé Tiền vẫn chờ {salutation} ghi chi tiêu nè."
+    - "Chuỗi của {salutation} sắp đứt, ghi ngay đi nha."
+    - "Tối rồi mà chưa ghi gì, {salutation} ơi."
+  gentle:
+    - "Bé Tiền chờ một chút xíu thôi, {salutation} ghi khi tiện nha."
+    - "Không gấp đâu {salutation}, nhớ ghi hôm nay nha."
+    - "Bé Tiền nhắc lần nữa nhẹ nhàng thôi {salutation}."
+ladder_3:
+  default:
+    - "{salutation} im ru mấy ngày rồi, Bé Tiền nhớ lắm."
+    - "Lâu rồi không thấy {salutation} ghi, ví có ổn không?"
+    - "Bé Tiền lo cho ví của {salutation} đó."
+  gentle:
+    - "Lâu rồi chưa gặp, {salutation} khỏe không? Ghi lại khi nào tiện nha."
+    - "Bé Tiền nhớ {salutation}, quay lại khi nào sẵn sàng nhé."
+    - "Không sao đâu {salutation}, mình bắt đầu lại từ hôm nay."
+ladder_4:
+  default:
+    - "Bé Tiền hỏi lần cuối nè, {salutation} còn muốn giữ tiền không?"
+    - "Mấy ngày rồi {salutation} chưa ghi, mình làm lại nhé?"
+    - "Ví của {salutation} đang chờ, quay lại với Bé Tiền nha."
+  gentle:
+    - "Bé Tiền sẽ nhắc ít lại nha, {salutation} cần thì cứ gọi."
+    - "Khi nào {salutation} muốn làm lại, Bé Tiền luôn ở đây."
+    - "Không áp lực đâu {salutation}, Bé Tiền chờ."
+ladder_5:
+  default:
+    - "Bé Tiền tạm im nha {salutation}, cần thì nhắn một tiếng."
+    - "Bé Tiền nghỉ nhắc rồi, {salutation} quay lại lúc nào cũng được."
+    - "Mình tạm dừng nhắc nhé {salutation}."
+  gentle:
+    - "Bé Tiền tạm dừng nhắc, {salutation} nhắn khi sẵn sàng nha."
+    - "Bé Tiền chờ {salutation} quay lại, không vội đâu."
+    - "Hẹn {salutation} lúc nào tiện nhé."
+setup_income:
+  - "Mỗi tháng {salutation} nhận khoảng bao nhiêu? Bé Tiền cần để tính hạn mức."
+  - "Cho Bé Tiền biết thu nhập tháng của {salutation} nha."
+  - "Thu nhập mỗi tháng của {salutation} khoảng bao nhiêu vậy?"
+setup_savings:
+  - "{salutation} muốn để dành bao nhiêu mỗi tháng?"
+  - "Mỗi tháng {salutation} định giữ lại bao nhiêu nè?"
+  - "Bé Tiền hỏi nè, mục tiêu tiết kiệm mỗi tháng là bao nhiêu?"
+setup_fixed:
+  - "Chi phí cố định mỗi tháng của {salutation} (nhà, điện, nước) khoảng bao nhiêu?"
+  - "Tiền nhà, điện, nước mỗi tháng của {salutation} là bao nhiêu nè?"
+  - "Các khoản cố định mỗi tháng của {salutation} cộng lại khoảng nhiêu?"
+setup_reask:
+  - "Bé Tiền chưa hiểu số đó, {salutation} nhập lại giúp nha, ví dụ 15tr."
+  - "Số này hơi lạ {salutation} ơi, thử gõ như 5tr hoặc 200k nha."
+  - "{salutation} gõ lại số tiền giúp Bé Tiền nhé, ví dụ 8tr."
+reminders_off:
+  - "Ok {salutation}, Bé Tiền tắt nhắc nhở rồi."
+  - "Đã tắt nhắc nhở nha {salutation}."
+  - "Bé Tiền sẽ không nhắc nữa, {salutation} cần thì bật lại."
+reminders_on:
+  - "Bé Tiền bật lại nhắc nhở rồi {salutation}."
+  - "Ok {salutation}, Bé Tiền sẽ nhắc lại như cũ."
+  - "Đã bật nhắc nhở nha {salutation}."
+no_spend_button:
+  - "Hôm nay không tiêu gì"
+  - "Hôm nay không tiêu gì"
+  - "Hôm nay không tiêu gì"
