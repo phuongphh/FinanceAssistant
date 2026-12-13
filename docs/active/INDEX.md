@@ -10,5 +10,6 @@ GitHub issues đang mở, xếp theo phase. File được auto-sync bởi `.gith
 | #1050 | Chưa gắn phase | [Fleet pilot] Document the supervised Mac coding and CI workflow | [unphased/issue-1050.md](unphased/issue-1050.md) |
 | #1057 | Chưa gắn phase | [Fleet pilot] Explain the local loop's PO handoff in a short guide | [unphased/issue-1057.md](unphased/issue-1057.md) |
 | #1083 | Chưa gắn phase | V5: daily money-keeping loop (allowance, end-of-day close, keeper streak, silent-reminder ladder) behind KEEPER_LOOP_ENABLED | [unphased/issue-1083.md](unphased/issue-1083.md) |
+| #1084 | Chưa gắn phase | V5: daily money-keeping loop (allowance, end-of-day close, keeper streak, silent-reminder ladder) behind KEEPER_LOOP_ENA (1/5): Keeper foundation: flag, tables, VN amount parser, allowance formula | [unphased/issue-1084.md](unphased/issue-1084.md) |
 
-**Total active:** 6
+**Total active:** 7
