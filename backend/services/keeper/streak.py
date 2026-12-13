@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from sqlalchemy import func, select
@@ -28,6 +28,14 @@ def decide_status(spent: Decimal, allowance: Decimal, no_spend: bool) -> str:
     if no_spend or spent <= allowance:
         return "kept"
     return "broken"
+
+
+def next_streak(current: int, last_kept_date: date | None, day: date) -> int:
+    """Streak after `day` is kept. The streak counts consecutive kept days, so a day
+    that was never closed (no expense logged, no-spend not pressed) restarts it at 1."""
+    if current and last_kept_date == day - timedelta(days=1):
+        return current + 1
+    return 1
 
 
 @dataclass(frozen=True)
@@ -88,7 +96,7 @@ async def close_day(
 
     milestone = None
     if status == "kept":
-        streak.current = (streak.current or 0) + 1
+        streak.current = next_streak(streak.current or 0, streak.last_kept_date, day)
         streak.longest = max(streak.longest or 0, streak.current)
         streak.last_kept_date = day
         if streak.current in MILESTONES:

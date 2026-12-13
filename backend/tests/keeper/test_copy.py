@@ -1,4 +1,6 @@
 import re
+import string
+from decimal import Decimal
 
 from backend.services.keeper.copy import all_templates, load_copy, render
 
@@ -28,3 +30,19 @@ def test_render_money():
     for _ in range(20):
         out = render("expense_ok", salutation="anh", remaining=45000)
         assert "45k" in out
+
+
+def test_render_decimal_money():
+    # The keeper services return Decimal; it must be formatted like any other amount.
+    for _ in range(20):
+        out = render("expense_ok", salutation="anh", remaining=Decimal("45000.00"))
+        assert "45k" in out and "45000" not in out
+
+
+def test_close_kept_always_says_amount_and_streak():
+    for template in load_copy()["close_kept"]:
+        fields = {name for _, name, _, _ in string.Formatter().parse(template) if name}
+        assert {"left", "streak"} <= fields, template
+    for _ in range(20):
+        out = render("close_kept", salutation="chị", left=Decimal("120000"), streak=5)
+        assert "120k" in out and "5 ngày" in out

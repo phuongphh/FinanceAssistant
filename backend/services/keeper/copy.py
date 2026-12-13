@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 
@@ -47,7 +48,11 @@ def render(
             return None
     template = random.choice(node)
     fmt = {
-        k: (format_money_short(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and k in _MONEY_KEYS else v)
+        k: (
+            format_money_short(v)
+            if k in _MONEY_KEYS and isinstance(v, (int, float, Decimal)) and not isinstance(v, bool)
+            else v
+        )
         for k, v in ctx.items()
     }
     return template.format(salutation=salutation, **fmt)

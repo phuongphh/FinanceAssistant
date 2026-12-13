@@ -3,9 +3,9 @@ morning:
   - "Sáng rồi, {salutation}. Hôm nay mình còn {allowance} để tiêu, Bé Tiền trông chừng giúp."
   - "Dậy chưa {salutation}? Hạn mức hôm nay là {allowance}, giữ ví vui nha."
 close_kept:
-  - "Giữ được rồi {salutation}! Hôm nay còn dư {left}, Bé Tiền khen."
-  - "Ngày hôm nay {salutation} giữ tiền xịn lắm. Chuỗi lên {streak} ngày rồi."
-  - "Bé Tiền chấm điểm ngày hôm nay: giữ được. Chuỗi {streak} ngày nha {salutation}."
+  - "Giữ được rồi {salutation}! Hôm nay dư {left}, chuỗi lên {streak} ngày."
+  - "Hôm nay {salutation} giữ được {left}. Chuỗi {streak} ngày rồi, Bé Tiền khen."
+  - "Bé Tiền chấm hôm nay: giữ được {left}. Chuỗi {streak} ngày nha {salutation}."
 close_broken:
   - "Hôm nay lố {over} rồi {salutation}. Mai mình làm lại nha."
   - "Bé Tiền hơi tiếc: vượt hạn mức {over}. Mai giữ lại được mà {salutation}."
