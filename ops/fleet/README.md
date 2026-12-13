@@ -93,3 +93,31 @@ Recovery of the already approved #1075 remains candidate
 `342ba202f78cfa80315f67e8427fe5184981d519`. Do not merge main into prod merely to
 install the controller. Inspect/backup afresh before dispatch. The original release
 approval applies only while candidate/scope match.
+
+## Dev on the Mac Mini: `deploy.py`
+
+Dev is the native runtime on the Mac Mini: one Git checkout with `venv/` (services), `.venv/` (tooling) and `.env`, the launchd services `com.financeassistant.backend` and `com.financeassistant.scheduler`, Postgres and Redis in Docker (`finance-postgres`, `finance-redis`), and the quick-tunnel supervisor `com.financeassistant.tunnel-dev`, which keeps `MINIAPP_BASE_URL`, the test bot's webhook and its menu button on the current public URL.
+
+Until 2026-12-13 Dev was moved by hand (a named branch such as `deploy/1068`, or a helper that pulled moving `main`), and the delivery ledger only knew what the operator reported. `deploy.py` pins the checkout to one exact commit, detached, and measures what the running process answers. The shared platform runs its read-only `plan` and `verify` itself from the commit being deployed (host binding `deployment.dev-macmini.deploy_tool`), so a Dev batch is claimed, recorded as deployed and kept alive on measurements, not on ticked boxes.
+
+Every command prints one JSON object and exits non-zero when it did not reach its goal. No value from `.env` is ever printed.
+
+| Command | What it does |
+| --- | --- |
+| `plan <sha>` | Read-only. The commit the backend serves (`/miniapp/api/version`, matched against the checkout's HEAD), migrations still to apply (read from the commit's Git objects), whether `backend/requirements.txt` changed, and blockers: edited tracked files, untracked files in the way of the commit, more than one migration head, a database newer than the commit, an unreadable database, a `.env` problem (names only), a bot that is not the registered Dev test bot. |
+| `apply <sha>` | `plan`; a `pg_dump` backup when migrations will run; the commit fetched from `--source` (a local checkout, no network) and checked out detached; `pip install` into both virtualenvs when requirements changed; `alembic upgrade head` when migrations are pending; `launchctl kickstart -k` of backend and scheduler; then `verify` until it passes or four minutes are over. A receipt goes to `H/deployments.jsonl`. On failure nothing is undone by itself; the receipt names the way back. |
+| `verify <sha>` | Read-only. `artifact` (the process serves this commit, the checkout is at it, no tracked file edited), `local_health`, `services` (both services, the tunnel supervisor, both containers), `database` (every migration of the commit applied), `isolation` (Dev's token is the registered test bot, `.env` is not Production), `public_health` (the public URL serves this commit), `webhook` and `menu` (the test bot points at the public URL). |
+| `rollback <sha>` | `apply` of an earlier commit, code only. The database keeps its newer schema; restoring it is a separate data decision. |
+| `resume` | After a reboot: starts the services that are still down for the commit Dev last ran and measures again. Never moves the checkout. The shared platform runs it by itself. |
+
+`--source` is a Git checkout that has the commit (the controller checkout; only read). `--home` is the private Dev home outside Git. It holds `dev.json`, `backups/`, `deployments.jsonl` and `schema.json` (what the database held after each deployment, so a code-only rollback can still be verified). `dev.json` is written once by the operator:
+
+```json
+{"runtime": "/Users/<user>/FinanceAssistant", "bot_id": 1234567890}
+```
+
+`runtime` is the Dev checkout; `bot_id` is the numeric id of the Dev test bot, so Dev can never be deployed onto the Production bot. Optional keys with their defaults: `port` (8002), `services` (the two launchd labels), `tunnel_service`, `containers` (`{"postgres": "finance-postgres", "redis": "finance-redis"}`).
+
+The tool runs on the Mac's system Python (3.9) with the standard library only, because the shared platform copies this single file out of Git objects and runs it isolated. It never pulls a moving branch, never resets the checkout, never touches Docker volumes and has no Production code path. Production stays: approved release PR → `prod` → GitHub Actions deploy.
+
+Required evidence beyond `verify`: the changed feature exercised through the test bot in Telegram. A healthy process is not owner acceptance.
