@@ -17,7 +17,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend import analytics
 from backend.jobs.check_empathy_triggers import _is_quiet_hour
 from backend.models.keeper import KeeperLimit, KeeperReminderLog, KeeperStreak
+from backend.models.user import User
+from backend.services.keeper.copy import render
 from backend.services.notifier_resolver import resolve_targets
+from backend.services.onboarding.onboarding_service import salutation_of
 
 logger = logging.getLogger(__name__)
 
@@ -36,29 +39,19 @@ SLOTS: dict[int, tuple[int, time, time]] = {
     5: (7, time(20, 0), time(21, 0)),
 }
 
-MESSAGES: dict[str, dict[int, str]] = {
-    "strict": {
-        1: "Hôm nay chưa thấy bạn ghi gì. Hôm nay bạn có tiêu gì không? Nếu không thì bấm nút 'Không tiêu gì' nhé.",
-        2: "Vẫn chưa thấy bạn ghi gì hôm nay. Bấm 'Không tiêu gì' nếu hôm nay bạn không chi nhé.",
-        3: "Chuỗi giữ tiền của bạn đã đứt rồi. Quay lại ghi một khoản để bắt đầu lại nhé.",
-        4: "4 ngày rồi chưa thấy bạn ghi gì. Ví của bạn đang chờ đó, ghi một khoản đi nào.",
-        5: "7 ngày rồi bạn chưa ghi gì. Mình sẽ ngừng nhắc bạn từ giờ. Khi nào muốn quay lại, cứ nhắn mình nhé.",
-    },
-    "gentle": {
-        1: "Hôm nay bạn có tiêu gì không nhỉ? Nếu không thì bấm 'Không tiêu gì' giúp mình nhé.",
-        2: "Nhẹ nhàng nhắc bạn một chút: hôm nay chưa có ghi chép nào. Bấm 'Không tiêu gì' nếu bạn không chi nhé.",
-        3: "Chuỗi giữ tiền đã ngắt quãng rồi, không sao cả. Mình bắt đầu lại cùng bạn nhé.",
-        4: "Mình nhớ bạn! Khi nào tiện, ghi giúp mình một khoản nhé.",
-        5: "Đã một tuần rồi, mình sẽ tạm ngừng nhắc để không làm phiền bạn. Khi nào cần, cứ nhắn mình nhé.",
-    },
-}
+NO_SPEND_CALLBACK = "keeper:no_spend"
 
-STOP_COPY = "Ok, mình sẽ không nhắc nữa. Khi nào cần, nhắn 'Nhắc lại đi' nhé."
-RESUME_COPY = "Ok, mình sẽ nhắc lại như trước nhé."
 
-NO_SPEND_KEYBOARD = {
-    "inline_keyboard": [[{"text": "Không tiêu gì", "callback_data": "keeper:no_spend"}]]
-}
+def ladder_message(step: int, tone: str, salutation: str) -> str | None:
+    """Reminder text for ``step`` from content/keeper_loop.yaml."""
+    return render(f"ladder_{step}", tone=tone, salutation=salutation)
+
+
+def no_spend_keyboard() -> dict | None:
+    label = render("no_spend_button")
+    if label is None:
+        return None
+    return {"inline_keyboard": [[{"text": label, "callback_data": NO_SPEND_CALLBACK}]]}
 
 
 @dataclass(frozen=True)
@@ -137,14 +130,19 @@ async def run_ladder_for_user(db: AsyncSession, user, now: datetime) -> int | No
     step = next_ladder_step(state, now_local)
     if step is None:
         return None
+    text = ladder_message(step, tone, salutation_of(user))
+    if text is None:
+        logger.error("ladder: no copy for step=%s tone=%s", step, tone)
+        return None
+    keyboard = no_spend_keyboard() if step <= 2 else None
     targets = resolve_targets(user)
     delivered = False
     for target in targets:
         try:
             result = await target.notifier.send_message(
                 int(target.target_id) if target.channel == "telegram" else target.target_id,
-                MESSAGES[tone][step],
-                reply_markup=NO_SPEND_KEYBOARD if step <= 2 else None,
+                text,
+                reply_markup=keyboard,
             )
         except Exception:
             logger.exception("ladder: send failed user=%s step=%s", user.id, step)
@@ -182,6 +180,11 @@ async def on_user_activity(db: AsyncSession, user_id: uuid.UUID, day: date) -> N
     await db.flush()
 
 
+async def _confirmation(db: AsyncSession, user_id: uuid.UUID, key: str) -> str:
+    user = await db.get(User, user_id)
+    return render(key, salutation=salutation_of(user)) or ""
+
+
 async def stop_reminders(db: AsyncSession, user_id: uuid.UUID) -> str:
     limit = await db.get(KeeperLimit, user_id)
     if limit is None:
@@ -193,7 +196,7 @@ async def stop_reminders(db: AsyncSession, user_id: uuid.UUID) -> str:
     await analytics.atrack(
         EVENT_REMINDERS_DISABLED, user_id=user_id, properties={"reason": "user_request"}
     )
-    return STOP_COPY
+    return await _confirmation(db, user_id, "reminders_off")
 
 
 async def resume_reminders(db: AsyncSession, user_id: uuid.UUID) -> str:
@@ -204,4 +207,4 @@ async def resume_reminders(db: AsyncSession, user_id: uuid.UUID) -> str:
     else:
         limit.reminders_enabled = True
     await db.flush()
-    return RESUME_COPY
+    return await _confirmation(db, user_id, "reminders_on")

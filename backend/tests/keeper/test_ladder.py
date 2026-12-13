@@ -48,3 +48,27 @@ def test_stopped_silent():
 def test_max_two_per_day_and_disabled():
     assert next_ladder_step(st(sent_today=2), at(1, 20, 0)) is None
     assert next_ladder_step(st(reminders_enabled=False), at(1, 20, 0)) is None
+
+
+def test_reminder_text_comes_from_the_copy_file_with_salutation():
+    from backend.services.keeper.copy import load_copy
+    from backend.services.keeper.ladder import ladder_message, no_spend_keyboard
+
+    copy = load_copy()
+    for step in range(1, 6):
+        for tone, branch in (("strict", "default"), ("gentle", "gentle")):
+            text = ladder_message(step, tone, "chị")
+            variants = [t.format(salutation="chị") for t in copy[f"ladder_{step}"][branch]]
+            assert text in variants, (step, tone, text)
+    keyboard = no_spend_keyboard()
+    button = keyboard["inline_keyboard"][0][0]
+    assert button["text"] in copy["no_spend_button"]
+    assert button["callback_data"] == "keeper:no_spend"
+
+
+def test_ladder_module_holds_no_user_facing_text():
+    import inspect
+
+    from backend.services.keeper import ladder
+
+    assert inspect.getsource(ladder).isascii()
