@@ -1,4 +1,4 @@
-# CLAUDE.md — Bé Tiền (Decision Engine)
+# CLAUDE.md — Bé Tiền (Giữ Tiền)
 
 Source of truth for Claude Code working on this codebase.
 Read this before any code changes. For implementation details, open the corresponding phase doc linked below.
@@ -73,16 +73,21 @@ For full roadmap, see [`docs/current/phase-status.yaml`](docs/current/phase-stat
 ### Vietnamese localization
 - All user-facing strings in `content/*.yaml` (NOT hardcoded in code)
 - Test by reading aloud — if cringy or robotic, rewrite
-- "Bé Tiền" persona: warm, supportive, NEVER harsh on overspending or past-due
-- **Customer-facing positioning:** Bé Tiền is a *người đồng hành quản lý tài sản*
-  (companion that helps manage assets). Internal docs use "Decision Engine"
-  as shorthand for product positioning (Strategy V4 — "Personal CFO" is
-  retired even internally; see `docs/current/strategy.md`). Neither
-  "Decision Engine", "GPS tài chính", nor "CFO" may EVER appear in
-  user-facing text (welcome bubbles, chart watermarks, briefings, share
-  images, public-facing announcement copy) — use *người đồng hành* /
-  *quản lý tài sản* instead. Target user per V4: 22-35 tuổi, Level 0→1
-  ("thế hệ đang xây"), NOT mass affluent.
+- "Bé Tiền" persona (Strategy V5, 12/12/2026): **gắt mà thương** — đứng về phía cái ví
+  của user, thẳng và mè nheo về *hành vi* tiêu tiền (hình mẫu: cú Duolingo), NEVER
+  insulting the *person* (no ngu/lười/kém/thất bại, no shaming, no threats). Ấm ngay
+  lập tức với viện phí, tang, mất việc, khoản cho bố mẹ. Rules + examples:
+  `docs/current/tone_guide.md` § Giọng V5.
+- **Customer-facing positioning (V5):** "Bé Tiền giúp bạn giữ được tiền." Bé Tiền
+  **never holds, receives or moves anyone's money** — no copy may suggest
+  sending/depositing money to Bé Tiền. "Decision Engine", "GPS tài chính" and "CFO"
+  may still NEVER appear in user-facing text (welcome bubbles, chart watermarks,
+  briefings, share images, announcement copy). Target user per V5: 18-35 tuổi,
+  hay hết tiền trước cuối tháng. See `docs/current/strategy.md`.
+- **Migration note:** existing copy in `content/*.yaml` still carries the V1-V4
+  voice ("không phán xét", "người đồng hành quản lý tài sản"). Do NOT bulk-rewrite
+  it opportunistically — it migrates through the V5 phases. New user-facing copy
+  follows V5.
 
 ### Soft delete pattern
 - Never hard-delete user data
@@ -154,7 +159,7 @@ docker-compose up -d                        # Start PostgreSQL + Redis
 
 This file is a **table of contents**, not an encyclopedia. When you need detail, read:
 
-- **Strategy & vision:** [`docs/current/strategy.md`](docs/current/strategy.md) — Ladder of Engagement, positioning, V2 pivot rationale
+- **Strategy & vision:** [`docs/current/strategy.md`](docs/current/strategy.md) — Strategy V5 "Giữ Tiền": vision, vòng lặp giữ tiền, persona gắt, cách giao tiếp, gates
 - **Recently completed phase:** [`docs/closed/phase-5.0/phase-5.0-detailed.md`](docs/closed/phase-5.0/phase-5.0-detailed.md) — Zalo Channel Launch (done 06/09/2026, go-live prod); trước đó 4.6 Onboarding Reset (done 13/07/2026)
 - **Pended phase:** [`docs/active/phase-4.7/phase-4.7-detailed.md`](docs/active/phase-4.7/phase-4.7-detailed.md) — Guardian Layer (E1 drift warning + E3 guardrail/kill-switch infra merged FLAG OFF/build dark; E2 scam-check legal-blocked). Pended 01/08/2026, nối lại sau gate G1
 - **Current phase:** [`docs/active/phase-5.1/phase-5.1-detailed.md`](docs/active/phase-5.1/phase-5.1-detailed.md) — Zalo Core Product Parity (testing); sau đó [5.2 Mini App](docs/active/phase-5.2/phase-5.2-detailed.md) → 5.3 Encryption
