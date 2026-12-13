@@ -1,7 +1,7 @@
 """keeper loop tables (V5 daily money-keeping loop)
 
 Revision ID: 20261202keeper
-Revises: 20261201rentalname
+Revises: 20261026socialbuzz
 Create Date: 2026-12-02 00:00:00.000000
 """
 from __future__ import annotations
@@ -11,7 +11,7 @@ from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision = "20261202keeper"
-down_revision = "20261201rentalname"
+down_revision = "20261026socialbuzz"
 branch_labels = None
 depends_on = None
 
