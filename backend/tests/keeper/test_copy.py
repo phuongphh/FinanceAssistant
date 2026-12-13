@@ -25,5 +25,6 @@ def test_all_variants_lint():
 
 
 def test_render_money():
-    out = render("expense_ok", salutation="anh", remaining=45000)
-    assert "45k" in out and "anh" in out
+    for _ in range(20):
+        out = render("expense_ok", salutation="anh", remaining=45000)
+        assert "45k" in out

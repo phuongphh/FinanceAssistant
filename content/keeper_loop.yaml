@@ -1,7 +1,7 @@
 morning:
   - "{salutation} ơi, hôm nay Bé Tiền cho {salutation} tiêu {allowance}. Giữ được nha!"
   - "Sáng rồi, {salutation}. Hôm nay mình còn {allowance} để tiêu, Bé Tiền trông chừng giúp."
-  - "Dậy chưa {salutation}? Hạn mức hôm nay là {allowance}, đừng để ví khóc nha."
+  - "Dậy chưa {salutation}? Hạn mức hôm nay là {allowance}, giữ ví vui nha."
 close_kept:
   - "Giữ được rồi {salutation}! Hôm nay còn dư {left}, Bé Tiền khen."
   - "Ngày hôm nay {salutation} giữ tiền xịn lắm. Chuỗi lên {streak} ngày rồi."
