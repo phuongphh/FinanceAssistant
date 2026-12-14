@@ -22,7 +22,7 @@ import logging
 import re
 import uuid
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -148,6 +148,46 @@ _FALLBACK_REPLY = (
 )
 
 
+async def _keeper_followup(db: AsyncSession, user: User, expense, item: str) -> str:
+    """Flag-gated extra reply: item + remaining today. "" when the flag is off.
+
+    Returned, not sent: the dispatcher delivers a handler's text on whichever
+    channel the user wrote from, so this handler never talks to a channel itself.
+    """
+    from backend.config import get_settings
+
+    if not get_settings().keeper_loop_enabled:
+        return ""
+    try:
+        from backend.models.keeper import KeeperLimit, KeeperStreak
+        from backend.services.keeper import loop_copy as lc
+        from backend.services.keeper.allowance import compute_allowance, spent_before
+        from backend.services.keeper.chat import _income, _today_spent
+        from backend.services.keeper.streak import SENSITIVE_CATEGORIES
+        from backend.services.onboarding.onboarding_service import salutation_of
+
+        limit = await db.get(KeeperLimit, user.id)
+        income = _income(user, limit)
+        if limit is None or income is None or limit.monthly_savings is None:
+            return ""
+        # The user's own day, as the scheduled loop counts it (not the server's).
+        today = datetime.now(lc.user_tz(user)).date()
+        prior = await spent_before(db, user.id, today)
+        allowance = compute_allowance(
+            income, limit.monthly_savings, limit.fixed_costs or 0, prior, today
+        )
+        spent = await _today_spent(db, user.id, today)
+        streak = await db.get(KeeperStreak, user.id)
+        return lc.expense_reply(
+            item, allowance - spent, allowance, expense.category,
+            set(SENSITIVE_CATEGORIES), streak.current if streak else 0,
+            salutation_of(user),
+        )
+    except Exception:
+        logger.exception("keeper followup failed")
+        return ""
+
+
 class ActionQuickTransactionHandler(IntentHandler):
     async def handle(self, intent: IntentResult, user: User, db: AsyncSession) -> str:
         text = (intent.raw_text or "").strip()
@@ -197,6 +237,9 @@ class ActionQuickTransactionHandler(IntentHandler):
             expense_data = await apply_default_source(db, user.id, expense_data)
             expense = await expense_service.create_expense(db, user.id, expense_data)
             await send_transaction_confirmation(db, expense)
+            # The card is already out; with the keeper loop on, the dispatcher
+            # delivers this one line after it. "" with the flag off, as before.
+            return await _keeper_followup(db, user, expense, item.merchant or parse_text)
         else:
             batch_id = str(uuid.uuid4())
             expenses = []

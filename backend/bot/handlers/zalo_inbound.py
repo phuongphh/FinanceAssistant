@@ -341,6 +341,11 @@ async def _dispatch_intent(
     outcome = None
     reason = REASON_ERROR
     try:
+        # A message on Zalo ends the keeper's silence like one on Telegram
+        # does (no-op with the keeper flag off; contains its own errors).
+        from backend.services.keeper.ladder import touch_activity
+
+        await touch_activity(db, user)
         result = await get_pipeline().classify(text)
         reason = _unserved_reason(result)
         if reason is None:

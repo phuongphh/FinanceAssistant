@@ -429,6 +429,10 @@ async def handle_text_message(db: AsyncSession, message: dict) -> bool:
         await send_message(chat_id, _NOT_REGISTERED)
         return True
 
+    from backend.services.keeper.ladder import touch_activity
+
+    await touch_activity(db, user)
+
     # Issue #897 — capture amount-edit reply for an existing transaction
     # before any other text routing.
     if await _maybe_handle_amount_edit(db, user, chat_id, text):
