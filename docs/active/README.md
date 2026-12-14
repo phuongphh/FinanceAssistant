@@ -114,8 +114,8 @@ _Bảng này do `.github/scripts/issue-lifecycle.js` tự sinh — đừng sửa
 | Phase 4.6 | — | [8](../closed/phase-4.6/) |
 | Phase 4.7 | — | [6](../closed/phase-4.7/) |
 | Phase 5.0 | — | [2](../closed/phase-5.0/) |
-| Chưa gắn phase | [11](unphased/) | [129](../closed/unphased/) |
-| **Total** | **[11](INDEX.md)** | **[535](../closed/INDEX.md)** |
+| Chưa gắn phase | [10](unphased/) | [130](../closed/unphased/) |
+| **Total** | **[10](INDEX.md)** | **[536](../closed/INDEX.md)** |
 <!-- STATS:END -->
 
 ---
