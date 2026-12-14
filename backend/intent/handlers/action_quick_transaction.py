@@ -148,6 +148,41 @@ _FALLBACK_REPLY = (
 )
 
 
+async def _keeper_followup(db: AsyncSession, user: User, expense, item: str) -> None:
+    """Flag-gated extra reply: item + remaining today. No-op when flag off."""
+    from backend.config import get_settings
+
+    if not get_settings().keeper_loop_enabled:
+        return
+    try:
+        from backend.models.keeper import KeeperLimit, KeeperStreak
+        from backend.services.keeper import loop_copy as lc
+        from backend.services.keeper.allowance import compute_allowance, spent_before
+        from backend.services.keeper.chat import _income, _today_spent
+        from backend.services.keeper.streak import SENSITIVE_CATEGORIES
+        from backend.services.telegram_service import send_message
+
+        limit = await db.get(KeeperLimit, user.id)
+        income = _income(user, limit)
+        if limit is None or income is None or limit.monthly_savings is None:
+            return
+        today = date.today()
+        prior = await spent_before(db, user.id, today)
+        allowance = compute_allowance(
+            income, limit.monthly_savings, limit.fixed_costs or 0, prior, today
+        )
+        spent = await _today_spent(db, user.id, today)
+        streak = await db.get(KeeperStreak, user.id)
+        text = lc.expense_reply(
+            item, allowance - spent, allowance, expense.category,
+            set(SENSITIVE_CATEGORIES), streak.current if streak else 0,
+        )
+        if user.telegram_id:
+            await send_message(int(user.telegram_id), text)
+    except Exception:
+        logger.exception("keeper followup failed")
+
+
 class ActionQuickTransactionHandler(IntentHandler):
     async def handle(self, intent: IntentResult, user: User, db: AsyncSession) -> str:
         text = (intent.raw_text or "").strip()
@@ -197,6 +232,7 @@ class ActionQuickTransactionHandler(IntentHandler):
             expense_data = await apply_default_source(db, user.id, expense_data)
             expense = await expense_service.create_expense(db, user.id, expense_data)
             await send_transaction_confirmation(db, expense)
+            await _keeper_followup(db, user, expense, item.merchant or parse_text)
         else:
             batch_id = str(uuid.uuid4())
             expenses = []
