@@ -265,6 +265,8 @@ class ActionQuickTransactionHandler(IntentHandler):
                     await expense_service.create_expense(db, user.id, expense_data)
                 )
             await send_transaction_batch_confirmation(db, expenses, batch_id=batch_id)
+            names = ", ".join((i.merchant or parse_text) for i in items)
+            return await _keeper_followup(db, user, expenses[-1], names)
         # Confirmation card already sent — tell the dispatcher there's
         # nothing more to deliver via the normal text path.
         return ""
