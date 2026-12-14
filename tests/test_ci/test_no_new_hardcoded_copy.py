@@ -24,7 +24,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
 BASELINE = Path(__file__).with_name("hardcoded_copy_baseline.json")
-VIETNAMESE = re.compile(r"[À-ỹĐđ]")
+# Only letters Vietnamese uses: the precomposed vowels with marks, ă â đ ê ô ơ ư, and the
+# U+1EA0-U+1EF9 block. A plain range like À-ỹ would also take ×, ÷, Greek and Cyrillic.
+VIETNAMESE = re.compile(
+    "[àáâãèéêìíòóôõùúýăđĩũơưÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝĂĐĨŨƠƯ\u1ea0-\u1ef9]"
+)
 MARKER = "# copy-ok"
 
 
@@ -51,8 +55,14 @@ def hardcoded_copy(source):
         and id(node) not in skip
         and VIETNAMESE.search(node.value)
         and len(node.value.split()) >= 2
-        and not lines[node.lineno - 1].rstrip().endswith(MARKER)
+        and not _marked(lines, node)
     ]
+
+
+def _marked(lines, node):
+    """`# copy-ok` on any line the literal spans, so a closing triple quote can carry it."""
+    last = getattr(node, "end_lineno", None) or node.lineno
+    return any(lines[n - 1].rstrip().endswith(MARKER) for n in range(node.lineno, last + 1))
 
 
 def current_counts():
@@ -90,5 +100,9 @@ def test_the_rule_reads_what_it_should():
         'KEY = "triệu đồng"  # copy-ok\n'
         'TEXT = f"Hôm nay bạn còn {1}"\n'
         'ENGLISH = "plain words only"\n'
+        'MATH = "2 × 3 ÷ α"\n'
+        'LONG = """triệu\nđồng"""  # copy-ok\n'
+        'PARTS = ("hai "\n'
+        '         "nghìn đồng")  # copy-ok\n'
     )
     assert hardcoded_copy(source) == [4, 6]
