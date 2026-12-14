@@ -1,19 +1,20 @@
-"""Pure copy helpers for the keeper loop messages (V5 voice)."""
+"""Keeper loop messages: which template of content/keeper_loop.yaml says what.
+
+No user-facing text lives here; every sentence comes from the YAML through
+``keeper.copy.render`` so it carries the user's salutation and the copy checks.
+"""
 from __future__ import annotations
 
 from datetime import datetime, time
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
+from backend.services.keeper.copy import render
+
 DEFAULT_TZ = "Asia/Ho_Chi_Minh"
 STEP_MORNING = 100
 STEP_CLOSE = 101
 STEP_MONTHLY = 102
-MILESTONES = (7, 30, 100)
-
-
-def _fmt(v) -> str:
-    return f"{int(Decimal(v)):,}".replace(",", ".") + "đ"
 
 
 def user_tz(user) -> ZoneInfo:
@@ -31,38 +32,51 @@ def in_window(now_local: datetime, start: time, minutes: int = 15) -> bool:
 
 
 def morning_text(salutation: str, allowance, streak: int) -> str:
-    return (
-        f"Chào buổi sáng {salutation}! Hôm nay mình giữ mức {_fmt(allowance)}. "
-        f"Chuỗi giữ tiền hiện tại: {streak} ngày."
-    )
+    return render("morning", salutation=salutation, allowance=Decimal(str(allowance)), streak=streak) or ""
 
 
-def close_text(salutation: str, kept: bool, streak: int, spent, allowance) -> str:
-    if kept:
-        base = (
-            f"Hôm nay {salutation} giữ được tiền rồi: tiêu {_fmt(spent)} trên mức "
-            f"{_fmt(allowance)}. Chuỗi {streak} ngày."
-        )
-        if streak in MILESTONES:
-            base += f" Mốc {streak} ngày luôn nè!"
-        return base
-    return f"Hôm nay lố rồi, chuỗi về 0. Mai làm lại nhé {salutation}."
+def close_text(
+    salutation: str, kept: bool, streak: int, spent, allowance, milestone: int | None = None
+) -> str:
+    spent, allowance = Decimal(str(spent)), Decimal(str(allowance))
+    if not kept:
+        return render("close_broken", salutation=salutation, over=spent - allowance) or ""
+    text = render("close_kept", salutation=salutation, left=allowance - spent, streak=streak) or ""
+    extra = render(f"milestone_{milestone}", salutation=salutation) if milestone else None
+    return f"{text} {extra}" if extra else text
 
 
 def monthly_text(salutation: str, kept_money, kept_days: int, longest: int) -> str:
     return (
-        f"Tổng kết tháng trước của {salutation}: giữ được {_fmt(kept_money)}, "
-        f"{kept_days} ngày giữ tiền, chuỗi dài nhất {longest} ngày."
+        render(
+            "month_summary",
+            salutation=salutation,
+            amount=Decimal(str(kept_money)),
+            kept_days=kept_days,
+            longest=longest,
+        )
+        or ""
     )
 
 
 def expense_reply(
-    item: str, remaining, allowance, category: str | None, sensitive: set[str], streak: int
+    item: str,
+    remaining,
+    allowance,
+    category: str | None,
+    sensitive: set[str],
+    streak: int,
+    salutation: str | None = None,
 ) -> str:
-    cat = (category or "").lower()
-    if cat in sensitive:
-        return f"Mình ghi {item} rồi, chuỗi {streak} ngày vẫn giữ nhé. Cứ lo việc chính trước."
-    rem = Decimal(str(remaining))
-    if rem < 0:
-        return f"{item}. Lố {_fmt(-rem)} so với mức hôm nay."
-    return f"{item}. Hôm nay còn {_fmt(rem)}."
+    """Follow-up to a logged expense: the item, then what is left today."""
+    who = {"salutation": salutation} if salutation else {}
+    if (category or "").lower() in sensitive:
+        text = render("expense_sensitive_warm", streak=streak, **who)
+    else:
+        rem = Decimal(str(remaining))
+        text = (
+            render("expense_over", over=-rem, **who)
+            if rem < 0
+            else render("expense_ok", remaining=rem, **who)
+        )
+    return f"{item}. {text}" if text else ""

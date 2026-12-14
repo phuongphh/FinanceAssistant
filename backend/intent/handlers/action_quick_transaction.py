@@ -148,24 +148,28 @@ _FALLBACK_REPLY = (
 )
 
 
-async def _keeper_followup(db: AsyncSession, user: User, expense, item: str) -> None:
-    """Flag-gated extra reply: item + remaining today. No-op when flag off."""
+async def _keeper_followup(db: AsyncSession, user: User, expense, item: str) -> str:
+    """Flag-gated extra reply: item + remaining today. "" when the flag is off.
+
+    Returned, not sent: the dispatcher delivers a handler's text on whichever
+    channel the user wrote from, so this handler never talks to a channel itself.
+    """
     from backend.config import get_settings
 
     if not get_settings().keeper_loop_enabled:
-        return
+        return ""
     try:
         from backend.models.keeper import KeeperLimit, KeeperStreak
         from backend.services.keeper import loop_copy as lc
         from backend.services.keeper.allowance import compute_allowance, spent_before
         from backend.services.keeper.chat import _income, _today_spent
         from backend.services.keeper.streak import SENSITIVE_CATEGORIES
-        from backend.services.telegram_service import send_message
+        from backend.services.onboarding.onboarding_service import salutation_of
 
         limit = await db.get(KeeperLimit, user.id)
         income = _income(user, limit)
         if limit is None or income is None or limit.monthly_savings is None:
-            return
+            return ""
         today = date.today()
         prior = await spent_before(db, user.id, today)
         allowance = compute_allowance(
@@ -173,14 +177,14 @@ async def _keeper_followup(db: AsyncSession, user: User, expense, item: str) -> 
         )
         spent = await _today_spent(db, user.id, today)
         streak = await db.get(KeeperStreak, user.id)
-        text = lc.expense_reply(
+        return lc.expense_reply(
             item, allowance - spent, allowance, expense.category,
             set(SENSITIVE_CATEGORIES), streak.current if streak else 0,
+            salutation_of(user),
         )
-        if user.telegram_id:
-            await send_message(int(user.telegram_id), text)
     except Exception:
         logger.exception("keeper followup failed")
+        return ""
 
 
 class ActionQuickTransactionHandler(IntentHandler):
@@ -232,7 +236,9 @@ class ActionQuickTransactionHandler(IntentHandler):
             expense_data = await apply_default_source(db, user.id, expense_data)
             expense = await expense_service.create_expense(db, user.id, expense_data)
             await send_transaction_confirmation(db, expense)
-            await _keeper_followup(db, user, expense, item.merchant or parse_text)
+            # The card is already out; with the keeper loop on, the dispatcher
+            # delivers this one line after it. "" with the flag off, as before.
+            return await _keeper_followup(db, user, expense, item.merchant or parse_text)
         else:
             batch_id = str(uuid.uuid4())
             expenses = []

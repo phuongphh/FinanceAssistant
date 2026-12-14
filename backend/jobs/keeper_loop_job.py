@@ -96,7 +96,9 @@ async def _process_user(db, user, limit, now_utc: datetime) -> int:
         if kept is None:
             kept = getattr(res, "status", "") == "kept"
         spent = getattr(res, "spent", 0)
-        text = lc.close_text(sal, bool(kept), getattr(res, "streak", 0), spent, allowance)
+        text = lc.close_text(
+            sal, bool(kept), getattr(res, "streak", 0), spent, allowance, getattr(res, "milestone", None)
+        )
         if await _send(user, text, no_spend_keyboard()):
             db.add(KeeperReminderLog(user_id=user.id, day=today, step=lc.STEP_CLOSE, sent_at=now_utc))
             await analytics.atrack("keeper_close_sent", user_id=user.id, properties={})
