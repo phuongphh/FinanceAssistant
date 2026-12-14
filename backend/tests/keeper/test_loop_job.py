@@ -134,3 +134,56 @@ def test_both_channels_reset_the_silence():
     handlers = pathlib.Path(job.__file__).parents[1] / "bot" / "handlers"
     for name in ("message.py", "zalo_inbound.py"):
         assert "touch_activity(db, user)" in (handlers / name).read_text(encoding="utf-8"), name
+
+
+def test_closing_message_uses_the_allowance_the_day_was_closed_with(monkeypatch):
+    early = CloseResult("kept", Decimal(200000), Decimal(0), 1, 1)
+    sent, _, _ = run(monkeypatch, CLOSING, close=early)  # today's recomputed figure is 100k
+    assert "200k" in sent[0] and "100k" not in sent[0]
+
+
+def test_first_message_after_setup_starts_the_activity_record():
+    from backend.models.keeper import KeeperLimit
+    from backend.services.keeper import ladder
+
+    class Db:
+        def __init__(self, limit):
+            self.limit, self.added = limit, []
+
+        async def get(self, model, _key):
+            return self.limit if model is KeeperLimit else None
+
+        def add(self, row):
+            self.added.append(row)
+
+        async def flush(self):
+            pass
+
+    user = SimpleNamespace(id="u1", timezone=None)
+    import backend.config as config
+
+    real = config.get_settings
+    config.get_settings = lambda: SimpleNamespace(keeper_loop_enabled=True)
+    try:
+        ready = Db(SimpleNamespace(monthly_savings=Decimal(1)))
+        asyncio.run(ladder.touch_activity(ready, user))
+        assert len(ready.added) == 1 and ready.added[0].last_activity_date is not None
+        for limit in (None, SimpleNamespace(monthly_savings=None)):
+            not_set_up = Db(limit)
+            asyncio.run(ladder.touch_activity(not_set_up, user))
+            assert not_set_up.added == []
+    finally:
+        config.get_settings = real
+
+
+def test_ladder_runs_on_the_users_own_clock():
+    from backend.services.keeper.ladder import _to_local
+
+    utc_evening = datetime(2026, 12, 2, 20, 5, tzinfo=ZoneInfo("UTC"))
+    assert _to_local(utc_evening, ZoneInfo("UTC")).hour == 20
+    assert _to_local(utc_evening).hour == 3
+    import inspect
+
+    from backend.services.keeper import ladder
+
+    assert "_to_local(now, user_tz(user))" in inspect.getsource(ladder.run_ladder_for_user)

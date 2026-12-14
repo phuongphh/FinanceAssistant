@@ -19,6 +19,7 @@ from backend.jobs.check_empathy_triggers import _is_quiet_hour
 from backend.models.keeper import KeeperLimit, KeeperReminderLog, KeeperStreak
 from backend.models.user import User
 from backend.services.keeper.copy import render
+from backend.services.keeper.loop_copy import user_tz
 from backend.services.notifier_resolver import resolve_targets
 from backend.services.onboarding.onboarding_service import salutation_of
 
@@ -90,15 +91,16 @@ def next_ladder_step(state: LadderState, now_local: datetime) -> int | None:
     return None
 
 
-def _to_local(now: datetime) -> datetime:
+def _to_local(now: datetime, tz: ZoneInfo = LOCAL_TZ) -> datetime:
     if now.tzinfo is None:
-        now = now.replace(tzinfo=LOCAL_TZ)
-    return now.astimezone(LOCAL_TZ)
+        now = now.replace(tzinfo=tz)
+    return now.astimezone(tz)
 
 
 async def run_ladder_for_user(db: AsyncSession, user, now: datetime) -> int | None:
     """Send the due ladder step for ``user`` if any. Returns step sent."""
-    now_local = _to_local(now)
+    # The user's own clock, like the morning and closing messages.
+    now_local = _to_local(now, user_tz(user))
     streak = await db.get(KeeperStreak, user.id)
     if streak is None:
         return None
@@ -193,9 +195,22 @@ async def touch_activity(db: AsyncSession, user) -> None:
     if not get_settings().keeper_loop_enabled:
         return
     try:
-        from backend.services.keeper.loop_copy import user_tz
-
-        await on_user_activity(db, user.id, datetime.now(user_tz(user)).date())
+        day = datetime.now(user_tz(user)).date()
+        if await db.get(KeeperStreak, user.id) is None:
+            # First message after setup: without a row the ladder has no
+            # "last heard from" date and would never start for this user.
+            limit = await db.get(KeeperLimit, user.id)
+            if limit is None or limit.monthly_savings is None:
+                return
+            db.add(
+                KeeperStreak(
+                    user_id=user.id, current=0, longest=0, ladder_step=0,
+                    stopped=False, last_activity_date=day,
+                )
+            )
+            await db.flush()
+            return
+        await on_user_activity(db, user.id, day)
     except Exception:
         logger.exception("keeper touch_activity failed")
 

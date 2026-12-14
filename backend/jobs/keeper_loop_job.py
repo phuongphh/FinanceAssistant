@@ -100,8 +100,10 @@ async def _process_user(db, user, limit, now_utc: datetime) -> int:
         # status None: nothing logged and "no spend" not pressed, so the day
         # stays open and there is nothing to announce (the ladder asks instead).
         if res.status is not None and not quiet:
+            # res.allowance: the figure the day was closed with, which may be
+            # older than today's recomputed one (an early "no spend" press).
             text = lc.close_text(
-                sal, res.status == "kept", res.streak, res.spent, allowance, res.milestone
+                sal, res.status == "kept", res.streak, res.spent, res.allowance, res.milestone
             )
             if await _send(user, text, no_spend_keyboard()):
                 db.add(KeeperReminderLog(user_id=user.id, day=today, step=lc.STEP_CLOSE, sent_at=now_utc))
