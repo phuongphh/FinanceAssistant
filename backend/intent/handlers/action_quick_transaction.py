@@ -22,7 +22,7 @@ import logging
 import re
 import uuid
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -170,7 +170,8 @@ async def _keeper_followup(db: AsyncSession, user: User, expense, item: str) -> 
         income = _income(user, limit)
         if limit is None or income is None or limit.monthly_savings is None:
             return ""
-        today = date.today()
+        # The user's own day, as the scheduled loop counts it (not the server's).
+        today = datetime.now(lc.user_tz(user)).date()
         prior = await spent_before(db, user.id, today)
         allowance = compute_allowance(
             income, limit.monthly_savings, limit.fixed_costs or 0, prior, today

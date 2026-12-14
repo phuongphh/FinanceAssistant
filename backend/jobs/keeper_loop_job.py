@@ -14,6 +14,7 @@ from backend.models.keeper import KeeperDay, KeeperLimit, KeeperReminderLog, Kee
 from backend.models.user import User
 from backend.services.keeper import loop_copy as lc
 from backend.services.keeper.allowance import compute_allowance, spent_before
+from backend.services.keeper.chat import _income
 from backend.services.keeper.ladder import no_spend_keyboard, run_ladder_for_user
 from backend.services.keeper.streak import close_day
 from backend.services.notifier_resolver import resolve_targets
@@ -57,15 +58,19 @@ async def _process_user(db, user, limit, now_utc: datetime) -> int:
     sent = 0
     sal = salutation_of(user)
     streak = await db.get(KeeperStreak, user.id)
-    income = limit.monthly_income_override or getattr(user, "monthly_income", None)
+    # An override of 0 is a real answer, so no `or` here.
+    income = _income(user, limit)
     if income is None or limit.monthly_savings is None:
         return 0
+    # "tat nhac" and the ladder's last step both promise silence: the loop then
+    # sends nothing by itself, but the day is still closed for the books.
+    quiet = not limit.reminders_enabled or bool(streak and streak.stopped)
     prior = await spent_before(db, user.id, today)
     allowance = compute_allowance(
         income, limit.monthly_savings, limit.fixed_costs or 0, prior, today
     )
     morning = lc.in_window(now_local, time(7, 30))
-    if morning and not (streak and streak.stopped) and not _is_quiet_hour(now_local):
+    if morning and not quiet and not _is_quiet_hour(now_local):
         cur = streak.current if streak else 0
         if not await _already(db, user.id, today, lc.STEP_MORNING):
             if await _send(user, lc.morning_text(sal, allowance, cur)):
@@ -92,17 +97,16 @@ async def _process_user(db, user, limit, now_utc: datetime) -> int:
                 sent += 1
     if lc.in_window(now_local, time(21, 0)) and not await _already(db, user.id, today, lc.STEP_CLOSE):
         res = await close_day(db, user.id, today, allowance)
-        kept = getattr(res, "kept", None)
-        if kept is None:
-            kept = getattr(res, "status", "") == "kept"
-        spent = getattr(res, "spent", 0)
-        text = lc.close_text(
-            sal, bool(kept), getattr(res, "streak", 0), spent, allowance, getattr(res, "milestone", None)
-        )
-        if await _send(user, text, no_spend_keyboard()):
-            db.add(KeeperReminderLog(user_id=user.id, day=today, step=lc.STEP_CLOSE, sent_at=now_utc))
-            await analytics.atrack("keeper_close_sent", user_id=user.id, properties={})
-            sent += 1
+        # status None: nothing logged and "no spend" not pressed, so the day
+        # stays open and there is nothing to announce (the ladder asks instead).
+        if res.status is not None and not quiet:
+            text = lc.close_text(
+                sal, res.status == "kept", res.streak, res.spent, allowance, res.milestone
+            )
+            if await _send(user, text, no_spend_keyboard()):
+                db.add(KeeperReminderLog(user_id=user.id, day=today, step=lc.STEP_CLOSE, sent_at=now_utc))
+                await analytics.atrack("keeper_close_sent", user_id=user.id, properties={})
+                sent += 1
     if await run_ladder_for_user(db, user, now_utc) is not None:
         sent += 1
     return sent

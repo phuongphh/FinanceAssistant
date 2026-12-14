@@ -429,20 +429,9 @@ async def handle_text_message(db: AsyncSession, message: dict) -> bool:
         await send_message(chat_id, _NOT_REGISTERED)
         return True
 
-    from backend.config import get_settings as _keeper_settings
+    from backend.services.keeper.ladder import touch_activity
 
-    if _keeper_settings().keeper_loop_enabled:
-        try:
-            from datetime import datetime as _dt
-            from zoneinfo import ZoneInfo as _ZI
-
-            from backend.services.keeper.ladder import on_user_activity
-
-            await on_user_activity(
-                db, user.id, _dt.now(_ZI(getattr(user, "timezone", None) or "Asia/Ho_Chi_Minh")).date()
-            )
-        except Exception:
-            logger.exception("keeper on_user_activity failed")
+    await touch_activity(db, user)
 
     # Issue #897 — capture amount-edit reply for an existing transaction
     # before any other text routing.

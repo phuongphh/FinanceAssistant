@@ -113,6 +113,9 @@ async def run_ladder_for_user(db: AsyncSession, user, now: datetime) -> int | No
                 .where(
                     KeeperReminderLog.user_id == user.id,
                     KeeperReminderLog.day == today,
+                    # Only ladder steps use up the two reminders a day; the
+                    # morning and closing messages log their own step numbers.
+                    KeeperReminderLog.step.in_(tuple(SLOTS)),
                 )
             )
         ).scalar()
@@ -178,6 +181,23 @@ async def on_user_activity(db: AsyncSession, user_id: uuid.UUID, day: date) -> N
     streak.silent_since = None
     streak.ladder_step = 0
     await db.flush()
+
+
+async def touch_activity(db: AsyncSession, user) -> None:
+    """The user wrote on any channel: reset the silence. No-op with the flag off.
+
+    Never raises: a keeper fault must not block the message being handled.
+    """
+    from backend.config import get_settings
+
+    if not get_settings().keeper_loop_enabled:
+        return
+    try:
+        from backend.services.keeper.loop_copy import user_tz
+
+        await on_user_activity(db, user.id, datetime.now(user_tz(user)).date())
+    except Exception:
+        logger.exception("keeper touch_activity failed")
 
 
 async def _confirmation(db: AsyncSession, user_id: uuid.UUID, key: str) -> str:
