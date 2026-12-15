@@ -72,6 +72,8 @@ For full roadmap, see [`docs/current/phase-status.yaml`](docs/current/phase-stat
 
 ### Vietnamese localization
 - All user-facing strings in `content/*.yaml` (NOT hardcoded in code)
+  (enforced by `tests/test_ci/test_no_new_hardcoded_copy.py`: no file may gain Vietnamese
+  string literals; a parser keyword that must stay in code ends its line with `# copy-ok`)
 - Test by reading aloud — if cringy or robotic, rewrite
 - "Bé Tiền" persona (Strategy V5, 12/12/2026): **gắt mà thương** — đứng về phía cái ví
   của user, thẳng và mè nheo về *hành vi* tiêu tiền (hình mẫu: cú Duolingo), NEVER
