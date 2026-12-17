@@ -403,6 +403,14 @@ async def _handle_message(
         from backend.services.keeper.chat import handle_keeper_text
         from backend.services.telegram_service import send_message as _send
 
+        _flow = (resolved_user.wizard_state or {}).get("flow")
+        if _flow:
+            from backend.models.keeper import KeeperLimit
+
+            _lim = await db.get(KeeperLimit, resolved_user.id)
+            if _lim is not None and _lim.setup_state:
+                _lim.setup_state = None
+                await db.flush()
         keeper_reply = await handle_keeper_text(db, resolved_user, text)
         if keeper_reply is not None:
             await _send(chat_id, keeper_reply)
