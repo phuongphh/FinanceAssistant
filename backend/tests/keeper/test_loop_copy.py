@@ -30,7 +30,7 @@ def test_expense_reply_overspend_and_sensitive():
 
 
 def test_morning_close_and_monthly_come_from_the_copy_file():
-    assert lc.morning_text("anh", 150000, 4) in _variants("morning", salutation="anh", allowance="150k")
+    assert lc.morning_text("anh", 150000, 4) in _variants("morning", salutation="anh", allowance="150k", streak=4)
     kept = lc.close_text("anh", True, 7, 80000, 100000, 7)
     assert any(
         kept == f"{a} {b}"
