@@ -405,16 +405,19 @@ async def _handle_message(
 
         _flow = (resolved_user.wizard_state or {}).get("flow")
         if _flow:
+            # Another wizard owns the conversation: drop any unfinished keeper
+            # setup and do not start a new one, so wizard answers stay with it.
             from backend.models.keeper import KeeperLimit
 
             _lim = await db.get(KeeperLimit, resolved_user.id)
             if _lim is not None and _lim.setup_state:
                 _lim.setup_state = None
                 await db.flush()
-        keeper_reply = await handle_keeper_text(db, resolved_user, text)
-        if keeper_reply is not None:
-            await _send(chat_id, keeper_reply)
-            return resolved_user.id
+        else:
+            keeper_reply = await handle_keeper_text(db, resolved_user, text)
+            if keeper_reply is not None:
+                await _send(chat_id, keeper_reply)
+                return resolved_user.id
 
     # /taisan — list all active assets for the user.
     if command == "/taisan":
