@@ -327,6 +327,12 @@ async def _record_transaction_with_default(
         return False
     expense = await expense_service.create_expense(db, user.id, resolved)
     await send_transaction_confirmation(db, expense)
+    from backend.intent.handlers.action_quick_transaction import _keeper_followup
+
+    if tx_type == "expense":
+        followup = await _keeper_followup(db, user, expense, merchant)
+        if followup:
+            await send_message(user.telegram_id, followup)
     return True
 
 

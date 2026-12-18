@@ -1,7 +1,39 @@
 morning:
-  - "{salutation} ơi, hôm nay Bé Tiền cho {salutation} tiêu {allowance}. Giữ được nha!"
-  - "Sáng rồi, {salutation}. Hôm nay mình còn {allowance} để tiêu, Bé Tiền trông chừng giúp."
-  - "Dậy chưa {salutation}? Hạn mức hôm nay là {allowance}, giữ ví vui nha."
+  - "{salutation} ơi, hôm nay Bé Tiền cho {salutation} tiêu {allowance}. Chuỗi {streak} ngày nha!"
+  - "Sáng rồi, {salutation}. Hôm nay còn {allowance} để tiêu, chuỗi {streak} ngày."
+  - "Dậy chưa {salutation}? Hạn mức hôm nay {allowance}, chuỗi {streak} ngày."
+setup_abandon:
+  - "Mình chưa hiểu số tiền nên tạm dừng nhé. Khi nào sẵn sàng {salutation} gõ 'thiết lập giữ tiền' để làm lại."
+  - "Tạm dừng thiết lập nha {salutation}. Cần làm lại thì gõ 'thiết lập giữ tiền'."
+  - "Bé Tiền chưa hiểu số đó nên dừng ở đây. {salutation} gõ 'thiết lập giữ tiền' để bắt đầu lại."
+setup_done:
+  - "Xong rồi {salutation}! Hỏi 'hôm nay còn bao nhiêu' bất cứ lúc nào nhé."
+  - "Thiết lập xong rồi {salutation}. Bé Tiền canh mức chi mỗi ngày giúp."
+  - "Đã xong {salutation}! Cứ hỏi 'hôm nay còn bao nhiêu' khi cần nha."
+setup_not_ready:
+  - "{salutation} chưa thiết lập mức giữ tiền. Gõ 'thiết lập giữ tiền' để bắt đầu nhé."
+  - "Chưa có mức giữ tiền nè {salutation}. Gõ 'thiết lập giữ tiền' nha."
+  - "Bé Tiền chưa có số liệu của {salutation}. Gõ 'thiết lập giữ tiền' để bắt đầu."
+over_today:
+  - "Hôm nay {salutation} đã vượt mức {over} (mức hôm nay {allowance})."
+  - "Lố {over} rồi {salutation}, mức hôm nay là {allowance}."
+  - "Vượt {over} so với mức {allowance} hôm nay nha {salutation}."
+limit_unclear:
+  - "Mình chưa hiểu số tiền {salutation} muốn đổi. Thử lại kiểu '3 triệu' nhé."
+  - "Số này Bé Tiền chưa hiểu {salutation} ơi, thử '3 triệu' nha."
+  - "{salutation} gõ lại số tiền giúp, ví dụ '3 triệu'."
+limit_updated:
+  - "Đã cập nhật thành {amount} mỗi tháng."
+  - "Bé Tiền cập nhật rồi, giờ là {amount} mỗi tháng."
+  - "Xong {salutation}, mức mới {amount} mỗi tháng."
+no_spend_done:
+  - "Ghi nhận hôm nay không tiêu gì. Chuỗi giữ tiền: {streak} ngày."
+  - "Hôm nay không tiêu, giỏi quá! Chuỗi {streak} ngày."
+  - "Bé Tiền ghi rồi, chuỗi giữ tiền {streak} ngày."
+kept_month_streak:
+  - "Tháng này {salutation} giữ được {amount}. Chuỗi hiện tại: {streak} ngày."
+  - "Giữ được {amount} tháng này, chuỗi {streak} ngày nha {salutation}."
+  - "Bé Tiền đếm: {amount} tháng này, chuỗi {streak} ngày."
 close_kept:
   - "Giữ được rồi {salutation}! Hôm nay dư {left}, chuỗi lên {streak} ngày."
   - "Hôm nay {salutation} giữ được {left}. Chuỗi {streak} ngày rồi, Bé Tiền khen."

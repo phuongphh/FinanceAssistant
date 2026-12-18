@@ -265,6 +265,17 @@ class ActionQuickTransactionHandler(IntentHandler):
                     await expense_service.create_expense(db, user.id, expense_data)
                 )
             await send_transaction_batch_confirmation(db, expenses, batch_id=batch_id)
+            # Sensitive items are excluded from the allowance; reply once per
+            # expense so each item's own category decides the wording, and the
+            # counted spending still reports today's remaining.
+            parts = []
+            for item, exp in zip(items, expenses):
+                line = await _keeper_followup(
+                    db, user, exp, item.merchant or parse_text
+                )
+                if line:
+                    parts.append(line)
+            return "\n".join(parts)
         # Confirmation card already sent — tell the dispatcher there's
         # nothing more to deliver via the normal text path.
         return ""

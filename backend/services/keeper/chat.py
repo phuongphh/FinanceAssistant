@@ -20,11 +20,18 @@ from backend.services.keeper.streak import SENSITIVE_CATEGORIES, close_day, kept
 
 _TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 
-Q_INCOME = "Thu nhập mỗi tháng của bạn khoảng bao nhiêu? (ví dụ: 15 triệu)"
-Q_SAVINGS = "Mỗi tháng bạn muốn để dành bao nhiêu? (ví dụ: 3 triệu)"
-Q_FIXED = "Chi phí cố định mỗi tháng (tiền nhà, điện nước...) khoảng bao nhiêu? Không có thì gõ 'không có'."
-_QUESTIONS = {"income": Q_INCOME, "savings": Q_SAVINGS, "fixed": Q_FIXED}
-ABANDON = "Mình chưa hiểu số tiền nên tạm dừng thiết lập nhé. Khi nào sẵn sàng bạn gõ 'thiết lập giữ tiền' để làm lại."
+from backend.services.keeper.copy import render
+from backend.services.onboarding.onboarding_service import salutation_of
+
+_QKEYS = {"income": "setup_income", "savings": "setup_savings", "fixed": "setup_fixed"}
+
+
+def _q(user, base: str) -> str:
+    return render(_QKEYS[base], salutation=salutation_of(user)) or ""
+
+
+def _t(user, key: str, **ctx) -> str:
+    return render(key, salutation=salutation_of(user), **ctx) or ""
 
 
 def _norm(text: str) -> str:
@@ -84,10 +91,10 @@ async def _start_setup(db, user) -> str:
     if _income(user, limit) is None:
         limit.setup_state = "income"
         await db.flush()
-        return Q_INCOME
+        return _q(user, "income")
     limit.setup_state = "savings"
     await db.flush()
-    return Q_SAVINGS
+    return _q(user, "savings")
 
 
 async def _continue_setup(db, user, limit: KeeperLimit, text: str) -> str:
@@ -99,24 +106,24 @@ async def _continue_setup(db, user, limit: KeeperLimit, text: str) -> str:
         if is_retry:
             limit.setup_state = None
             await db.flush()
-            return ABANDON
+            return _t(user, "setup_abandon")
         limit.setup_state = f"{base}_retry"
         await db.flush()
-        return "Mình chưa hiểu số tiền. " + _QUESTIONS[base]
+        return _t(user, "setup_reask")
     if base == "income":
         limit.monthly_income_override = amount
         limit.setup_state = "savings"
         await db.flush()
-        return Q_SAVINGS
+        return _q(user, "savings")
     if base == "savings":
         limit.monthly_savings = amount
         limit.setup_state = "fixed"
         await db.flush()
-        return Q_FIXED
+        return _q(user, "fixed")
     limit.fixed_costs = amount
     limit.setup_state = None
     await db.flush()
-    return "Xong rồi! Mình sẽ canh mức chi mỗi ngày giúp bạn. Hỏi 'hôm nay còn bao nhiêu' bất cứ lúc nào nhé."
+    return _t(user, "setup_done")
 
 
 async def _today_spent(db, user_id: uuid.UUID, today) -> Decimal:
@@ -144,7 +151,7 @@ async def _remaining(db, user) -> str:
     limit = await _get_limit(db, user)
     income = _income(user, limit)
     if limit is None or income is None or limit.monthly_savings is None:
-        return "Bạn chưa thiết lập mức giữ tiền. Gõ 'thiết lập giữ tiền' để bắt đầu nhé."
+        return _t(user, "setup_not_ready")
     today = datetime.now(_TZ).date()
     prior = await spent_before(db, user.id, today)
     allowance = compute_allowance(
@@ -153,14 +160,14 @@ async def _remaining(db, user) -> str:
     spent = await _today_spent(db, user.id, today)
     left = allowance - spent
     if left < 0:
-        return f"Hôm nay bạn đã vượt mức {_fmt(-left)} (mức hôm nay {_fmt(allowance)})."
-    return f"Hôm nay bạn còn {_fmt(left)} trong mức {_fmt(allowance)}."
+        return _t(user, "over_today", over=-left, allowance=allowance)
+    return _t(user, "remaining_today", remaining=left)
 
 
 async def _set_limit(db, user, kind: str, amount_text: str) -> str:
     amount = parse_vn_amount(amount_text)
     if amount is None:
-        return "Mình chưa hiểu số tiền bạn muốn đổi. Thử lại kiểu '3 triệu' nhé."
+        return _t(user, "limit_unclear")
     limit = await _get_limit(db, user, create=True)
     if kind == "set_savings":
         limit.monthly_savings = amount
@@ -169,7 +176,7 @@ async def _set_limit(db, user, kind: str, amount_text: str) -> str:
     else:
         limit.monthly_income_override = amount
     await db.flush()
-    return f"Đã cập nhật thành {_fmt(amount)} mỗi tháng."
+    return _t(user, "limit_updated", amount=amount)
 
 
 async def is_setup_active(db: AsyncSession, user) -> bool:
@@ -196,7 +203,7 @@ async def no_spend_for_user(db: AsyncSession, user) -> str:
         streak_row.ladder_step = 0
         streak_row.silent_since = None
         await db.flush()
-    return f"Ghi nhận hôm nay không tiêu gì. Chuỗi giữ tiền: {res.streak} ngày."
+    return _t(user, "no_spend_done", streak=res.streak)
 
 
 async def handle_keeper_text(db: AsyncSession, user, text: str) -> str | None:
@@ -222,12 +229,12 @@ async def handle_keeper_text(db: AsyncSession, user, text: str) -> str | None:
         kept = await kept_this_month(db, user.id, today)
         streak = await db.get(KeeperStreak, user.id)
         cur = streak.current if streak else 0
-        return f"Tháng này bạn giữ được {_fmt(kept)}. Chuỗi hiện tại: {cur} ngày."
+        return _t(user, "kept_month_streak", amount=kept, streak=cur)
     if kind == "reminders_off":
         lim = await _get_limit(db, user, create=True)
         lim.reminders_enabled = False
         await db.flush()
-        return "Ok, mình tắt nhắc nhở. Khi nào cần gõ 'nhắc lại đi' nhé."
+        return _t(user, "reminders_off")
     if kind == "reminders_on":
         lim = await _get_limit(db, user, create=True)
         lim.reminders_enabled = True
@@ -238,7 +245,7 @@ async def handle_keeper_text(db: AsyncSession, user, text: str) -> str | None:
             streak.silent_since = None
             streak.last_activity_date = datetime.now(_TZ).date()
         await db.flush()
-        return "Đã bật nhắc lại rồi nhé."
+        return _t(user, "reminders_on")
     if kind == "no_spend":
         return await no_spend_for_user(db, user)
     return None
