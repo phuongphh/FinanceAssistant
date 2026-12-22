@@ -18,7 +18,8 @@ outside Git: `dev.json` (where the runtime is and which bot it may use),
 `backups/`, `deployments.jsonl`.
 
 Every command prints one JSON object and exits non-zero when it did not reach
-its goal. Output never contains a value from `.env`.
+its goal. Output never contains a value from `.env`, except the on/off feature
+flags the commit itself declares in `backend/config/dev-flags.env`.
 
 Never: a moving branch (`pull`), `reset --hard`, deleting volumes, restoring an
 older database over newer writes, or touching Production (the VPS).
@@ -49,6 +50,8 @@ SHA = re.compile(r"[0-9a-f]{40}")
 MIGRATIONS = "alembic/versions"
 REQUIREMENTS = "backend/requirements.txt"
 WEBHOOK_PATH = "/api/v1/telegram/webhook"
+DEV_FLAGS = "backend/config/dev-flags.env"
+FLAG = re.compile(r"[A-Z][A-Z0-9_]*_ENABLED")
 REQUIRED_ENV = ("DATABASE_URL", "TELEGRAM_BOT_TOKEN", "MINIAPP_BASE_URL")
 DEFAULTS = {
     "port": 8002,
@@ -181,6 +184,47 @@ def env_problems(cfg):
     if values.get("ENVIRONMENT", "development").lower() in ("production", "prod"):
         problems.append(".env says ENVIRONMENT is production; this tool only deploys Dev")
     return problems
+
+
+def declared_flags(host, source, sha):
+    """The feature flags the commit wants in Dev, from its DEV_FLAGS file; {} for a commit without one."""
+    if not blob(host, source, sha, DEV_FLAGS):
+        return {}
+    flags = {}
+    for line in git(host, source, "show", f"{sha}:{DEV_FLAGS}").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        key, _, value = line.partition("=")
+        if not FLAG.fullmatch(key) or value not in ("true", "false"):
+            # Only on/off feature flags: this file must never be a way to change a token or a URL.
+            raise Refused(f"{DEV_FLAGS} may only hold NAME_ENABLED=true or =false lines; nothing was changed")
+        flags[key] = value
+    return flags
+
+
+def flags_to_set(cfg, declared):
+    """The declared flags Dev's `.env` does not have yet. An absent flag is off (its default)."""
+    values = read_env(cfg["runtime"] / ".env")
+    return {k: v for k, v in declared.items() if values.get(k, "false").lower() != v}
+
+
+def set_flags(cfg, changes):
+    """Write only these flags into `.env`; every other line stays byte for byte."""
+    path = cfg["runtime"] / ".env"
+    kept = [line for line in path.read_text().splitlines()
+            if line.split("=", 1)[0].strip().replace("export ", "", 1).strip() not in changes]
+    # Same directory, so the replace is atomic; the services never see half a file.
+    handle, temp = tempfile.mkstemp(prefix=".env.", dir=str(path.parent))
+    try:
+        with os.fdopen(handle, "w") as out:
+            out.write("\n".join([*kept, *(f"{k}={v}" for k, v in sorted(changes.items()))]) + "\n")
+        shutil.copymode(path, temp)
+        os.replace(temp, path)
+    except OSError:
+        with contextlib.suppress(OSError):
+            os.unlink(temp)
+        raise
 
 
 # ------------------------------------------------------------------- reading
@@ -464,6 +508,7 @@ def plan(host, source, home, target, *, allow_older_code=False):
             "migrations_to_apply": to_apply,
             "requirements_changed": requirements_pending(home, cfg, wanted,
                                                          blob(host, cfg["runtime"], head, REQUIREMENTS) if head else None),
+            "flags_to_set": flags_to_set(cfg, declared_flags(host, source, target)),
             "services": service_states(host, cfg), "url": public_base(cfg) or None,
             "blockers": blockers, "warnings": warnings}
 
@@ -614,6 +659,12 @@ def _deploy(host, source, home, target, *, rollback):
         log["migrated"] = planned["migrations_to_apply"] if problem is None else []
     if problem is None and not rollback:
         record_schema(host, source, home, cfg, target)
+    if problem is None and planned["flags_to_set"]:
+        try:
+            set_flags(cfg, planned["flags_to_set"])
+            log["flags_set"] = planned["flags_to_set"]
+        except OSError as error:
+            problem = f"could not write the feature flags into .env: {error.strerror}"
     if problem is None:
         failed = restart(host, cfg)
         problem = "launchctl could not restart: " + ", ".join(failed) if failed else None

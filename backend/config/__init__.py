@@ -203,7 +203,8 @@ class Settings(BaseSettings):
     # Expense Enhancement — opt-in 22:00 ICT daily transaction summary.
     daily_transaction_summary_enabled: bool = False
 
-    # V5 daily money-keeping loop (allowance, close, streak). Default off.
+    # V5 daily money-keeping loop (allowance, close, streak). Default off;
+    # Dev turns flags on in dev-flags.env beside this file.
     keeper_loop_enabled: bool = False
 
     # ``extra="ignore"`` lets the .env file hold sibling env vars used by
