@@ -529,9 +529,12 @@ Bảng tra cứu toàn bộ issues đã close. Sort theo issue number ascending.
 | #1028 | Phase 5.0 | [Phase 5.0 — chặn gate] Lời mời Telegram từ Zalo không mang danh tính → tạo user thứ hai, tách đôi dữ liệu tài chính | [phase-5.0/issue-1028.md](phase-5.0/issue-1028.md) |
 | #1029 | Phase 5.0 | [Phase 5.0 — chặn gate] 4 lỗ robustness Zalo cần đóng trước khi bật ZALO_CHANNEL_ENABLED | [phase-5.0/issue-1029.md](phase-5.0/issue-1029.md) |
 | #1045 | Chưa gắn phase | [Fleet] Add dual-engine runner foundation with durable leases and normalized receipts | [unphased/issue-1045.md](unphased/issue-1045.md) |
+| #1047 | Chưa gắn phase | [Fleet] Verify GitHub approval evidence before runner admission | [unphased/issue-1047.md](unphased/issue-1047.md) |
 | #1049 | Chưa gắn phase | [Fleet] Run supervised local coding proposals with GitHub CI gates | [unphased/issue-1049.md](unphased/issue-1049.md) |
+| #1050 | Chưa gắn phase | [Fleet pilot] Document the supervised Mac coding and CI workflow | [unphased/issue-1050.md](unphased/issue-1050.md) |
 | #1053 | Chưa gắn phase | Morning Brief: hiển thị tin tức dạng title=link (clickable), tăng lên 5 tin từ CafeF + VnExpress | [unphased/issue-1053.md](unphased/issue-1053.md) |
 | #1055 | Chưa gắn phase | [Fleet] Automate bounded local Claude/Codex loop and report clearly to the PO | [unphased/issue-1055.md](unphased/issue-1055.md) |
+| #1057 | Chưa gắn phase | [Fleet pilot] Explain the local loop's PO handoff in a short guide | [unphased/issue-1057.md](unphased/issue-1057.md) |
 | #1059 | Chưa gắn phase | [Fleet] Persist Claude as the local runner default with PM-controlled switching | [unphased/issue-1059.md](unphased/issue-1059.md) |
 | #1061 | Chưa gắn phase | Hóng hớt: data model + admin UI nhập tin thủ công (MXH/tech/economy) | [unphased/issue-1061.md](unphased/issue-1061.md) |
 | #1062 | Chưa gắn phase | Hóng hớt: thêm mục menu + hiển thị bản tin hằng ngày cho user (depends on #1061) | [unphased/issue-1062.md](unphased/issue-1062.md) |
@@ -542,5 +545,5 @@ Bảng tra cứu toàn bộ issues đã close. Sort theo issue number ascending.
 | #1093 | Chưa gắn phase | V5: daily money-keeping loop (allowance, end-of-day close, keeper streak, silent-reminder ladder) behind KEEPER_LOOP_ENA (5/5): Scheduler jobs and expense-reply wiring (turn the loop on) | [unphased/issue-1093.md](unphased/issue-1093.md) |
 | #1095 | Chưa gắn phase | Keeper loop: finish six gaps before enabling the flag (setup answer, no double-processing, expense reply everywhere, activity from all message types, morning line, copy from content file) | [unphased/issue-1095.md](unphased/issue-1095.md) |
 
-**Total:** 537 closed issues
-(7 Phase 1, 9 Phase 2, 31 Phase 3A, 27 Phase 3.5, 16 Phase 3.6, 16 Phase 3.7, 19 Phase 3.8, 11 Phase 3.8.5, 26 Phase 3.9, 24 Phase 3.9.5, 33 Phase 4A, 28 Phase 4B, 54 Phase 4.1, 16 Phase 4.2, 30 Phase 4.2.5, 19 Phase 4.3, 2 Phase 4.4, 22 Phase 4.5, 8 Phase 4.6, 6 Phase 4.7, 2 Phase 5.0, 131 Chưa gắn phase)
+**Total:** 540 closed issues
+(7 Phase 1, 9 Phase 2, 31 Phase 3A, 27 Phase 3.5, 16 Phase 3.6, 16 Phase 3.7, 19 Phase 3.8, 11 Phase 3.8.5, 26 Phase 3.9, 24 Phase 3.9.5, 33 Phase 4A, 28 Phase 4B, 54 Phase 4.1, 16 Phase 4.2, 30 Phase 4.2.5, 19 Phase 4.3, 2 Phase 4.4, 22 Phase 4.5, 8 Phase 4.6, 6 Phase 4.7, 2 Phase 5.0, 134 Chưa gắn phase)
