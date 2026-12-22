@@ -207,6 +207,35 @@ class DevDeployTests(unittest.TestCase):
                                                   "public_health", "webhook", "menu"})
         self.assertEqual(json.loads((self.home / "deployments.jsonl").read_text().splitlines()[-1])["target"], second)
 
+    def test_apply_turns_on_the_declared_feature_flags_before_the_restart(self):
+        env = self.runtime / ".env"
+        env.write_text(env.read_text() + "OLD_ENABLED=true\nKEPT='a = b'\n")
+        env.chmod(0o600)
+        before = env.read_text()
+        second = self.publish({deploy.DEV_FLAGS: "# why\nNEW_ENABLED=true\nOLD_ENABLED=false\nOFF_ENABLED=false\n"})
+        _, planned = self.call("plan", second)
+        self.assertEqual(planned["flags_to_set"], {"NEW_ENABLED": "true", "OLD_ENABLED": "false"})
+        self.assertEqual(env.read_text(), before)
+        seen = []
+        start = self.host.start_process
+        self.host.start_process = lambda: (seen.append(env.read_text()), start())
+        code, log = self.call("apply", second)
+        self.assertEqual(code, 0, log)
+        self.assertEqual(log["flags_set"], planned["flags_to_set"])
+        self.assertEqual(seen, [before.replace("OLD_ENABLED=true\n", "") + "NEW_ENABLED=true\nOLD_ENABLED=false\n"])
+        self.assertEqual(env.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(self.call("plan", second)[1]["flags_to_set"], {})
+
+    def test_flag_file_cannot_change_anything_but_flags(self):
+        before = (self.runtime / ".env").read_text()
+        second = self.publish({deploy.DEV_FLAGS: "TELEGRAM_BOT_TOKEN=other\n"})
+        code, log = self.call("apply", second)
+        self.assertEqual(code, 1)
+        self.assertIn("NAME_ENABLED", log["refused"])
+        self.assertNotIn("other", json.dumps(log))
+        self.assertEqual((self.runtime / ".env").read_text(), before)
+        self.assertEqual(sh(self.runtime, "git", "rev-parse", "HEAD"), self.first)
+
     def test_code_only_change_skips_backup_pip_and_alembic(self):
         second = self.publish({"backend/main.py": "two\n"})
         code, log = self.call("apply", second)
