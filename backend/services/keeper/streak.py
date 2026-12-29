@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend import analytics
 from backend.models.expense import Expense
 from backend.models.keeper import KeeperDay, KeeperStreak
+from backend.services.keeper.rows import get_or_create
 
 SENSITIVE_CATEGORIES: frozenset[str] = frozenset(
     {"health", "medicine", "hospital", "funeral", "education", "tuition", "transfer"}
@@ -46,6 +47,16 @@ class CloseResult:
     streak: int = 0
     longest: int = 0
     milestone: int | None = None
+
+
+def current_streak(streak, today: date) -> int:
+    """The streak as of ``today``. The stored count changes only when a day is
+    closed, so once a whole day was missed it is out of date and reads 0."""
+    if streak is None or streak.last_kept_date is None:
+        return 0
+    if streak.last_kept_date < today - timedelta(days=1):
+        return 0
+    return streak.current or 0
 
 
 async def close_day(
@@ -89,10 +100,9 @@ async def close_day(
             spent += Decimal(str(total))
 
     status = decide_status(spent, allowance, no_spend_pressed)
-    streak = await db.get(KeeperStreak, user_id)
-    if streak is None:
-        streak = KeeperStreak(user_id=user_id, current=0, longest=0, ladder_step=0, stopped=False)
-        db.add(streak)
+    streak, _ = await get_or_create(
+        db, KeeperStreak, user_id, current=0, longest=0, ladder_step=0, stopped=False
+    )
 
     milestone = None
     if status == "kept":

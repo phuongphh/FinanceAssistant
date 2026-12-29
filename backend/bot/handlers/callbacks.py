@@ -376,9 +376,9 @@ async def handle_transaction_callback(
     if not data:
         return False
 
-    if data == "keeper:no_spend":
+    if data in ("keeper:no_spend", "keeper:setup"):
         from backend.config import get_settings as _gs
-        from backend.services.keeper.chat import no_spend_for_user
+        from backend.services.keeper.chat import no_spend_for_user, start_setup
 
         if not _gs().keeper_loop_enabled:
             await answer_callback(callback_query["id"])
@@ -388,7 +388,8 @@ async def handle_transaction_callback(
         _chat = (callback_query.get("message") or {}).get("chat", {}).get("id")
         _user = await get_user_by_telegram_id(db, _tid) if _tid else None
         if _user is not None and _chat is not None:
-            await send_message(_chat, await no_spend_for_user(db, _user))
+            _reply = start_setup if data == "keeper:setup" else no_spend_for_user
+            await send_message(_chat, await _reply(db, _user))
         await answer_callback(callback_query["id"])
         return True
 

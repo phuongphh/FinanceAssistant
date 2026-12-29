@@ -4,9 +4,8 @@ from __future__ import annotations
 import re
 import unicodedata
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
-from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,11 +15,16 @@ from backend.models.expense import Expense
 from backend.models.keeper import KeeperLimit, KeeperStreak
 from backend.services.keeper.allowance import compute_allowance, spent_before
 from backend.services.keeper.amounts import parse_vn_amount
-from backend.services.keeper.streak import SENSITIVE_CATEGORIES, close_day, kept_this_month
-
-_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
-
 from backend.services.keeper.copy import render
+from backend.services.keeper.ladder import setup_keyboard, stop_reminders
+from backend.services.keeper.loop_copy import user_tz
+from backend.services.keeper.rows import get_or_create
+from backend.services.keeper.streak import (
+    SENSITIVE_CATEGORIES,
+    close_day,
+    current_streak,
+    kept_this_month,
+)
 from backend.services.onboarding.onboarding_service import salutation_of
 
 _QKEYS = {"income": "setup_income", "savings": "setup_savings", "fixed": "setup_fixed"}
@@ -32,6 +36,11 @@ def _q(user, base: str) -> str:
 
 def _t(user, key: str, **ctx) -> str:
     return render(key, salutation=salutation_of(user), **ctx) or ""
+
+
+def _today(user) -> date:
+    """The user's own calendar day, as the scheduled loop counts it."""
+    return datetime.now(user_tz(user)).date()
 
 
 def _norm(text: str) -> str:
@@ -70,11 +79,9 @@ def classify_keeper_text(text: str) -> tuple[str, str] | None:
 
 
 async def _get_limit(db: AsyncSession, user, create: bool = False) -> KeeperLimit | None:
-    row = await db.get(KeeperLimit, user.id)
-    if row is None and create:
-        row = KeeperLimit(user_id=user.id, reminders_enabled=True)
-        db.add(row)
-        await db.flush()
+    if not create:
+        return await db.get(KeeperLimit, user.id)
+    row, _ = await get_or_create(db, KeeperLimit, user.id, reminders_enabled=True)
     return row
 
 
@@ -86,7 +93,7 @@ def _income(user, limit: KeeperLimit | None) -> Decimal | None:
     return None
 
 
-async def _start_setup(db, user) -> str:
+async def start_setup(db, user) -> str:
     limit = await _get_limit(db, user, create=True)
     if _income(user, limit) is None:
         limit.setup_state = "income"
@@ -152,7 +159,7 @@ async def _remaining(db, user) -> str:
     income = _income(user, limit)
     if limit is None or income is None or limit.monthly_savings is None:
         return _t(user, "setup_not_ready")
-    today = datetime.now(_TZ).date()
+    today = _today(user)
     prior = await spent_before(db, user.id, today)
     allowance = compute_allowance(
         income, limit.monthly_savings, limit.fixed_costs or Decimal(0), prior, today
@@ -189,7 +196,7 @@ async def is_setup_active(db: AsyncSession, user) -> bool:
 async def no_spend_for_user(db: AsyncSession, user) -> str:
     limit = await _get_limit(db, user)
     income = _income(user, limit)
-    today = datetime.now(_TZ).date()
+    today = _today(user)
     allowance = Decimal(0)
     if limit is not None and income is not None and limit.monthly_savings is not None:
         prior = await spent_before(db, user.id, today)
@@ -203,7 +210,24 @@ async def no_spend_for_user(db: AsyncSession, user) -> str:
         streak_row.ladder_step = 0
         streak_row.silent_since = None
         await db.flush()
-    return _t(user, "no_spend_done", streak=res.streak)
+    text = _t(user, "no_spend_done", streak=res.streak)
+    # The evening message finds the day already closed, so the praise goes here.
+    praise = _t(user, f"milestone_{res.milestone}") if res.milestone else ""
+    return f"{text} {praise}" if praise else text
+
+
+async def setup_invite(db: AsyncSession, user) -> tuple[str, dict | None] | None:
+    """One-time offer to set a limit, for a user who has none: (text, keyboard).
+
+    An offer and not the first question: a question would turn the user's next
+    message ("50k cà phê") into its answer. The new row marks the user as asked.
+    """
+    if not get_settings().keeper_loop_enabled or not user.is_onboarded:
+        return None
+    _, created = await get_or_create(db, KeeperLimit, user.id, reminders_enabled=True)
+    if not created:
+        return None
+    return _t(user, "setup_invite"), setup_keyboard()
 
 
 async def handle_keeper_text(db: AsyncSession, user, text: str) -> str | None:
@@ -219,22 +243,19 @@ async def handle_keeper_text(db: AsyncSession, user, text: str) -> str | None:
         return None
     kind, payload = cls
     if kind == "setup":
-        return await _start_setup(db, user)
+        return await start_setup(db, user)
     if kind in ("set_savings", "set_fixed", "set_income"):
         return await _set_limit(db, user, kind, payload)
     if kind == "remaining":
         return await _remaining(db, user)
     if kind == "kept":
-        today = datetime.now(_TZ).date()
+        today = _today(user)
         kept = await kept_this_month(db, user.id, today)
         streak = await db.get(KeeperStreak, user.id)
-        cur = streak.current if streak else 0
+        cur = current_streak(streak, today)
         return _t(user, "kept_month_streak", amount=kept, streak=cur)
     if kind == "reminders_off":
-        lim = await _get_limit(db, user, create=True)
-        lim.reminders_enabled = False
-        await db.flush()
-        return _t(user, "reminders_off")
+        return await stop_reminders(db, user)
     if kind == "reminders_on":
         lim = await _get_limit(db, user, create=True)
         lim.reminders_enabled = True
@@ -243,7 +264,7 @@ async def handle_keeper_text(db: AsyncSession, user, text: str) -> str | None:
             streak.stopped = False
             streak.ladder_step = 0
             streak.silent_since = None
-            streak.last_activity_date = datetime.now(_TZ).date()
+            streak.last_activity_date = _today(user)
         await db.flush()
         return _t(user, "reminders_on")
     if kind == "no_spend":
