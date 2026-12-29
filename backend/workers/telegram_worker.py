@@ -400,7 +400,7 @@ async def _handle_message(
     # Keeper loop: setup answers ("15 triệu") and keeper commands are
     # consumed here so they never reach the expense parser.
     if text and resolved_user is not None and not command.startswith("/"):
-        from backend.services.keeper.chat import handle_keeper_text
+        from backend.services.keeper.chat import handle_keeper_text, setup_invite
         from backend.services.telegram_service import send_message as _send
 
         _flow = (resolved_user.wizard_state or {}).get("flow")
@@ -418,6 +418,10 @@ async def _handle_message(
             if keeper_reply is not None:
                 await _send(chat_id, keeper_reply)
                 return resolved_user.id
+            # No limit yet: offer the setup once, then handle the message as usual.
+            invite = await setup_invite(db, resolved_user)
+            if invite is not None:
+                await _send(chat_id, invite[0], reply_markup=invite[1])
 
     # /taisan — list all active assets for the user.
     if command == "/taisan":

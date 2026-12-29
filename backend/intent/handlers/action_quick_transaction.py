@@ -163,7 +163,7 @@ async def _keeper_followup(db: AsyncSession, user: User, expense, item: str) -> 
         from backend.services.keeper import loop_copy as lc
         from backend.services.keeper.allowance import compute_allowance, spent_before
         from backend.services.keeper.chat import _income, _today_spent
-        from backend.services.keeper.streak import SENSITIVE_CATEGORIES
+        from backend.services.keeper.streak import SENSITIVE_CATEGORIES, current_streak
         from backend.services.onboarding.onboarding_service import salutation_of
 
         limit = await db.get(KeeperLimit, user.id)
@@ -180,7 +180,7 @@ async def _keeper_followup(db: AsyncSession, user: User, expense, item: str) -> 
         streak = await db.get(KeeperStreak, user.id)
         return lc.expense_reply(
             item, allowance - spent, allowance, expense.category,
-            set(SENSITIVE_CATEGORIES), streak.current if streak else 0,
+            set(SENSITIVE_CATEGORIES), current_streak(streak, today),
             salutation_of(user),
         )
     except Exception:

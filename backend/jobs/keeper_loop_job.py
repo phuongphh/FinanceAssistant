@@ -15,9 +15,8 @@ from backend.models.user import User
 from backend.services.keeper import loop_copy as lc
 from backend.services.keeper.allowance import compute_allowance, spent_before
 from backend.services.keeper.chat import _income
-from backend.services.keeper.ladder import no_spend_keyboard, run_ladder_for_user
-from backend.services.keeper.streak import close_day
-from backend.services.notifier_resolver import resolve_targets
+from backend.services.keeper.ladder import no_spend_keyboard, run_ladder_for_user, send_keeper
+from backend.services.keeper.streak import close_day, current_streak
 from backend.services.onboarding.onboarding_service import salutation_of
 
 logger = logging.getLogger(__name__)
@@ -32,23 +31,6 @@ async def _already(db, user_id, day: date, step: int) -> bool:
         )
     )
     return row.first() is not None
-
-
-async def _send(user, text: str, keyboard=None) -> bool:
-    ok = False
-    for t in resolve_targets(user):
-        try:
-            res = await t.notifier.send_message(
-                int(t.target_id) if t.channel == "telegram" else t.target_id,
-                text,
-                reply_markup=keyboard,
-            )
-        except Exception:
-            logger.exception("keeper loop send failed user=%s", user.id)
-            continue
-        if res is not None:
-            ok = True
-    return ok
 
 
 async def _process_user(db, user, limit, now_utc: datetime) -> int:
@@ -71,9 +53,9 @@ async def _process_user(db, user, limit, now_utc: datetime) -> int:
     )
     morning = lc.in_window(now_local, time(7, 30))
     if morning and not quiet and not _is_quiet_hour(now_local):
-        cur = streak.current if streak else 0
+        cur = current_streak(streak, today)
         if not await _already(db, user.id, today, lc.STEP_MORNING):
-            if await _send(user, lc.morning_text(sal, allowance, cur)):
+            if await send_keeper(user, lc.morning_text(sal, allowance, cur)):
                 db.add(KeeperReminderLog(user_id=user.id, day=today, step=lc.STEP_MORNING, sent_at=now_utc))
                 await analytics.atrack("keeper_morning_sent", user_id=user.id, properties={})
                 sent += 1
@@ -91,7 +73,7 @@ async def _process_user(db, user, limit, now_utc: datetime) -> int:
             kept_rows = [r for r in rows if r.status == "kept"]
             kept_money = sum((r.allowance - r.spent for r in kept_rows), 0)
             longest = streak.longest if streak else 0
-            if await _send(user, lc.monthly_text(sal, kept_money, len(kept_rows), longest)):
+            if await send_keeper(user, lc.monthly_text(sal, kept_money, len(kept_rows), longest)):
                 db.add(KeeperReminderLog(user_id=user.id, day=today, step=lc.STEP_MONTHLY, sent_at=now_utc))
                 await analytics.atrack("keeper_monthly_sent", user_id=user.id, properties={})
                 sent += 1
@@ -105,7 +87,7 @@ async def _process_user(db, user, limit, now_utc: datetime) -> int:
             text = lc.close_text(
                 sal, res.status == "kept", res.streak, res.spent, res.allowance, res.milestone
             )
-            if await _send(user, text, no_spend_keyboard()):
+            if await send_keeper(user, text, no_spend_keyboard()):
                 db.add(KeeperReminderLog(user_id=user.id, day=today, step=lc.STEP_CLOSE, sent_at=now_utc))
                 await analytics.atrack("keeper_close_sent", user_id=user.id, properties={})
                 sent += 1

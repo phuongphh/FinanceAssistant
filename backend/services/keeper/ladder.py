@@ -17,9 +17,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend import analytics
 from backend.jobs.check_empathy_triggers import _is_quiet_hour
 from backend.models.keeper import KeeperLimit, KeeperReminderLog, KeeperStreak
-from backend.models.user import User
 from backend.services.keeper.copy import render
 from backend.services.keeper.loop_copy import user_tz
+from backend.services.keeper.rows import get_or_create
 from backend.services.notifier_resolver import resolve_targets
 from backend.services.onboarding.onboarding_service import salutation_of
 
@@ -41,6 +41,7 @@ SLOTS: dict[int, tuple[int, time, time]] = {
 }
 
 NO_SPEND_CALLBACK = "keeper:no_spend"
+SETUP_CALLBACK = "keeper:setup"
 
 
 def ladder_message(step: int, tone: str, salutation: str) -> str | None:
@@ -48,11 +49,36 @@ def ladder_message(step: int, tone: str, salutation: str) -> str | None:
     return render(f"ladder_{step}", tone=tone, salutation=salutation)
 
 
-def no_spend_keyboard() -> dict | None:
-    label = render("no_spend_button")
+def _keyboard(key: str, callback: str) -> dict | None:
+    label = render(key)
     if label is None:
         return None
-    return {"inline_keyboard": [[{"text": label, "callback_data": NO_SPEND_CALLBACK}]]}
+    return {"inline_keyboard": [[{"text": label, "callback_data": callback}]]}
+
+
+def no_spend_keyboard() -> dict | None:
+    return _keyboard("no_spend_button", NO_SPEND_CALLBACK)
+
+
+def setup_keyboard() -> dict | None:
+    return _keyboard("setup_button", SETUP_CALLBACK)
+
+
+async def send_keeper(user, text: str, keyboard: dict | None = None) -> bool:
+    """Send a scheduled keeper message. Telegram only: Zalo has no keeper chat
+    (no way to answer or say stop there) and a small outbound quota."""
+    for target in resolve_targets(user):
+        if target.channel != "telegram":
+            continue
+        try:
+            result = await target.notifier.send_message(
+                int(target.target_id), text, reply_markup=keyboard
+            )
+        except Exception:
+            logger.exception("keeper: send failed user=%s", user.id)
+            return False
+        return result is not None
+    return False
 
 
 @dataclass(frozen=True)
@@ -140,21 +166,7 @@ async def run_ladder_for_user(db: AsyncSession, user, now: datetime) -> int | No
         logger.error("ladder: no copy for step=%s tone=%s", step, tone)
         return None
     keyboard = no_spend_keyboard() if step <= 2 else None
-    targets = resolve_targets(user)
-    delivered = False
-    for target in targets:
-        try:
-            result = await target.notifier.send_message(
-                int(target.target_id) if target.channel == "telegram" else target.target_id,
-                text,
-                reply_markup=keyboard,
-            )
-        except Exception:
-            logger.exception("ladder: send failed user=%s step=%s", user.id, step)
-            continue
-        if result is not None:
-            delivered = True
-    if not delivered:
+    if not await send_keeper(user, text, keyboard):
         return None
     db.add(KeeperReminderLog(user_id=user.id, day=today, step=step, sent_at=now))
     streak.ladder_step = step
@@ -202,44 +214,22 @@ async def touch_activity(db: AsyncSession, user) -> None:
             limit = await db.get(KeeperLimit, user.id)
             if limit is None or limit.monthly_savings is None:
                 return
-            db.add(
-                KeeperStreak(
-                    user_id=user.id, current=0, longest=0, ladder_step=0,
-                    stopped=False, last_activity_date=day,
-                )
+            await get_or_create(
+                db, KeeperStreak, user.id, current=0, longest=0, ladder_step=0,
+                stopped=False, last_activity_date=day,
             )
-            await db.flush()
             return
         await on_user_activity(db, user.id, day)
     except Exception:
         logger.exception("keeper touch_activity failed")
 
 
-async def _confirmation(db: AsyncSession, user_id: uuid.UUID, key: str) -> str:
-    user = await db.get(User, user_id)
-    return render(key, salutation=salutation_of(user)) or ""
-
-
-async def stop_reminders(db: AsyncSession, user_id: uuid.UUID) -> str:
-    limit = await db.get(KeeperLimit, user_id)
-    if limit is None:
-        limit = KeeperLimit(user_id=user_id, reminders_enabled=False)
-        db.add(limit)
-    else:
-        limit.reminders_enabled = False
+async def stop_reminders(db: AsyncSession, user) -> str:
+    """The user asked for silence: switch reminders off and confirm."""
+    limit, _ = await get_or_create(db, KeeperLimit, user.id, reminders_enabled=False)
+    limit.reminders_enabled = False
     await db.flush()
     await analytics.atrack(
-        EVENT_REMINDERS_DISABLED, user_id=user_id, properties={"reason": "user_request"}
+        EVENT_REMINDERS_DISABLED, user_id=user.id, properties={"reason": "user_request"}
     )
-    return await _confirmation(db, user_id, "reminders_off")
-
-
-async def resume_reminders(db: AsyncSession, user_id: uuid.UUID) -> str:
-    limit = await db.get(KeeperLimit, user_id)
-    if limit is None:
-        limit = KeeperLimit(user_id=user_id, reminders_enabled=True)
-        db.add(limit)
-    else:
-        limit.reminders_enabled = True
-    await db.flush()
-    return await _confirmation(db, user_id, "reminders_on")
+    return render("reminders_off", salutation=salutation_of(user)) or ""

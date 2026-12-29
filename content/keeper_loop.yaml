@@ -155,3 +155,11 @@ no_spend_button:
   - "Hôm nay không tiêu gì"
   - "Hôm nay không tiêu gì"
   - "Hôm nay không tiêu gì"
+setup_invite:
+  - "{salutation} ơi, cho Bé Tiền canh ví giúp nha? Trả lời vài câu là có số tiền được tiêu mỗi ngày."
+  - "Bé Tiền biết tính mỗi ngày {salutation} được tiêu bao nhiêu rồi đó. Mình thiết lập luôn nha?"
+  - "Cuối tháng hay hết tiền sớm hả {salutation}? Để Bé Tiền chia sẵn mức tiêu mỗi ngày cho nha."
+setup_button:
+  - "Thiết lập giữ tiền"
+  - "Thiết lập giữ tiền"
+  - "Thiết lập giữ tiền"

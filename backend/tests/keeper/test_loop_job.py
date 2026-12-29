@@ -1,5 +1,6 @@
 """The scheduled keeper loop: who gets a message, and when it stays silent."""
 import asyncio
+import contextlib
 from datetime import datetime
 from decimal import Decimal
 from types import SimpleNamespace
@@ -50,7 +51,7 @@ def run(monkeypatch, now, *, limit=None, streak=None, close=None, user_income=No
         seen["income"] = income
         return Decimal(100000)
 
-    monkeypatch.setattr(job, "_send", fake_send)
+    monkeypatch.setattr(job, "send_keeper", fake_send)
     monkeypatch.setattr(job, "_already", not_yet)
     monkeypatch.setattr(job, "close_day", fake_close)
     monkeypatch.setattr(job, "spent_before", zero)
@@ -156,8 +157,8 @@ def test_first_message_after_setup_starts_the_activity_record():
         def add(self, row):
             self.added.append(row)
 
-        async def flush(self):
-            pass
+        def begin_nested(self):
+            return contextlib.nullcontext()
 
     user = SimpleNamespace(id="u1", timezone=None)
     import backend.config as config
