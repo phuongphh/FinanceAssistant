@@ -131,6 +131,37 @@ class DeployIdentityPreflightTests(unittest.TestCase):
             self.assertIsNone(report["git_remote_auth_ok"])
             self.assertEqual(git.call_count, 2)
 
+    def test_runtime_explains_a_failing_redis_and_reads_no_application_log(self):
+        calls = []
+
+        def command(argv, **_):
+            calls.append(argv)
+            if argv[1] == "logs":
+                return self.result(argv, output=b"Ready\n", error=b"Fatal error loading the DB\n")
+            if argv[-1] == "finance-backend":
+                return self.result(argv, 1, error=b"No such object")
+            state = {"Status": "restarting", "ExitCode": 1, "Health": {"Status": "unhealthy", "Log": ["x"]}}
+            return self.result(argv, output=json.dumps(state).encode() + b" 7\n")
+
+        with patch.object(diag, "command", side_effect=command):
+            report = diag.runtime()
+        redis = report["containers"]["finance-redis"]
+        self.assertEqual((redis["ExitCode"], redis["health"], redis["restarts"]), (1, "unhealthy", 7))
+        self.assertIsNone(report["containers"]["finance-backend"])
+        self.assertIn("Fatal error loading the DB", report["redis_log"])
+        self.assertEqual({c[1] for c in calls}, {"inspect", "logs"})
+        self.assertEqual([c[-1] for c in calls if c[1] == "logs"], ["finance-redis"])
+
+    def test_a_failing_runtime_check_keeps_the_rest_of_the_report(self):
+        with (
+            patch.object(diag, "git", return_value=self.result([], 128)),
+            patch.object(diag, "command", return_value=self.result([], output=b"true\n")),
+            patch.object(diag, "runtime", side_effect=OSError),
+        ):
+            report = diag.probe(root_probe=True)
+        self.assertEqual(report["runtime"], {"error_type": "OSError"})
+        self.assertEqual(report["status"], "diagnostic_complete")
+
     def test_unavailable_sudo_is_reported_without_prompting_or_secret_output(self):
         output = io.StringIO()
         with (

@@ -100,6 +100,41 @@ def metadata(path: Path) -> dict:
         return {"error_type": type(error).__name__}
 
 
+CONTAINERS = ("finance-postgres", "finance-redis", "finance-backend", "finance-scheduler")
+STATE_KEYS = ("Status", "ExitCode", "OOMKilled", "Error", "StartedAt", "FinishedAt")
+
+
+def runtime() -> dict:
+    """Why the stack is down: container states, Redis' own log, disk space.
+
+    Only Redis' log is read. It holds no application data; the backend's and the
+    scheduler's logs can, so they stay on the server.
+    """
+    states = {}
+    for name in CONTAINERS:
+        result = command(
+            ["docker", "inspect", "--format", "{{json .State}} {{.RestartCount}}", name]
+        )
+        if result.returncode:
+            states[name] = None
+            continue
+        state, restarts = result.stdout.decode().strip().rsplit(" ", 1)
+        value = json.loads(state)
+        states[name] = {
+            **{key: value.get(key) for key in STATE_KEYS},
+            "health": (value.get("Health") or {}).get("Status"),
+            "restarts": int(restarts),
+        }
+    log = command(["docker", "logs", "--tail", "30", "finance-redis"])
+    disk = os.statvfs("/")
+    return {
+        "containers": states,
+        "redis_log": (log.stdout + log.stderr).decode(errors="replace").splitlines()[-30:],
+        "disk_free_mb": disk.f_bavail * disk.f_frsize // 1024**2,
+        "disk_free_inodes": disk.f_favail,
+    }
+
+
 def probe(*, root_probe: bool = False) -> dict:
     report = {
         "status": "diagnostic_complete",
@@ -135,6 +170,11 @@ def probe(*, root_probe: bool = False) -> dict:
         and script.stat().st_size <= 1024**2
     ):
         report["deploy_script_sha256"] = hashlib.sha256(script.read_bytes()).hexdigest()
+    if root_probe:
+        try:
+            report["runtime"] = runtime()
+        except (OSError, subprocess.SubprocessError, ValueError) as error:
+            report["runtime"] = {"error_type": type(error).__name__}
     if root_probe and report["git_readable"]:
         result = git("remote", "get-url", "origin")
         if result.returncode:

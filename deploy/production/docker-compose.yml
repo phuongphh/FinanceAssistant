@@ -21,7 +21,9 @@ services:
     # 4 workers × (20 + 30) = 200 — xem docs/archive/scaling-refactor-A.md §A2.
     command: ["postgres", "-c", "max_connections=200"]
     ports:
-      - "5433:5432"
+      # Chỉ mở trên chính VPS. Ghi "5433:5432" là mở ra mọi địa chỉ mạng, và Docker
+      # đi vòng qua ufw. Backend/scheduler nối qua mạng nội bộ Docker nên không cần cổng này.
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     restart: always
@@ -36,7 +38,8 @@ services:
     image: redis:7-alpine
     container_name: finance-redis
     ports:
-      - "6380:6379"
+      # Redis không có mật khẩu: tuyệt đối không mở ra ngoài (sự cố 30/12/2026).
+      - "127.0.0.1:6380:6379"
     volumes:
       - redis_data:/data
     restart: always
