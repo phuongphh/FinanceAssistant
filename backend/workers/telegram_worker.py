@@ -390,6 +390,35 @@ async def _handle_message(
     if telegram_id is not None:
         resolved_user = await dashboard_service.get_user_by_telegram_id(db, telegram_id)
 
+    # Keeper loop: any inbound message (text, voice, photo, ...) counts as
+    # the user having spoken; no-op with the flag off.
+    if resolved_user is not None:
+        from backend.services.keeper.ladder import touch_activity
+
+        await touch_activity(db, resolved_user)
+
+    # Keeper loop: setup answers ("15 triệu") and keeper commands are
+    # consumed here so they never reach the expense parser.
+    if text and resolved_user is not None and not command.startswith("/"):
+        from backend.services.keeper.chat import handle_keeper_text
+        from backend.services.telegram_service import send_message as _send
+
+        _flow = (resolved_user.wizard_state or {}).get("flow")
+        if _flow:
+            # Another wizard owns the conversation: drop any unfinished keeper
+            # setup and do not start a new one, so wizard answers stay with it.
+            from backend.models.keeper import KeeperLimit
+
+            _lim = await db.get(KeeperLimit, resolved_user.id)
+            if _lim is not None and _lim.setup_state:
+                _lim.setup_state = None
+                await db.flush()
+        else:
+            keeper_reply = await handle_keeper_text(db, resolved_user, text)
+            if keeper_reply is not None:
+                await _send(chat_id, keeper_reply)
+                return resolved_user.id
+
     # /taisan — list all active assets for the user.
     if command == "/taisan":
         if resolved_user is not None:

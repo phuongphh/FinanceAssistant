@@ -19,6 +19,7 @@ from backend.jobs.cashflow_detection_job import run_cashflow_detection
 from backend.jobs.cashflow_forecast_job import run_cashflow_forecast_job
 from backend.jobs.daily_kpi_digest_job import run_daily_kpi_digest_job
 from backend.jobs.feedback_sla_job import run_feedback_sla_job
+from backend.jobs.keeper_loop_job import run_keeper_loop
 from backend.jobs.check_empathy_triggers import run_hourly_empathy_check
 from backend.jobs.cleanup_conversation_context import (
     cleanup_conversation_context,
@@ -243,6 +244,12 @@ def register_jobs(scheduler: AsyncIOScheduler) -> None:
         run_admin_cache_warmer, "interval",
         minutes=10, timezone="Asia/Ho_Chi_Minh",
         id="admin_twin_cache_warmer",
+    )
+
+    # V5 keeper loop (flag-gated inside the job).
+    scheduler.add_job(
+        run_keeper_loop, "interval",
+        minutes=15, id="keeper_loop",
     )
 
     # Phase 5.1 #1.4 — expire short-lived media URLs and their bytes.

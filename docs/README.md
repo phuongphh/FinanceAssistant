@@ -26,7 +26,7 @@ and the GitHub Action `sync-phase-status.yml` runs on every push.
 ## 📚 Navigation
 
 ### Strategy
-- 📜 [Product Strategy V2](current/strategy.md) — Vision, roadmap, positioning, pricing
+- 📜 [Product Strategy V5](current/strategy.md) — Vision, roadmap, positioning, pricing
 - 📋 [Phase Status (source of truth)](current/phase-status.yaml) — Single YAML driving all roadmap tables in this repo
 - 📝 [Migration Notes V1→V2](archive/MIGRATION_NOTES.md) — Tại sao pivot từ Finance Assistant → Personal CFO
 

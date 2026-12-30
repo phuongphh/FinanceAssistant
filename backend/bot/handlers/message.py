@@ -327,6 +327,12 @@ async def _record_transaction_with_default(
         return False
     expense = await expense_service.create_expense(db, user.id, resolved)
     await send_transaction_confirmation(db, expense)
+    from backend.intent.handlers.action_quick_transaction import _keeper_followup
+
+    if tx_type == "expense":
+        followup = await _keeper_followup(db, user, expense, merchant)
+        if followup:
+            await send_message(user.telegram_id, followup)
     return True
 
 
@@ -428,6 +434,10 @@ async def handle_text_message(db: AsyncSession, message: dict) -> bool:
     if not user:
         await send_message(chat_id, _NOT_REGISTERED)
         return True
+
+    from backend.services.keeper.ladder import touch_activity
+
+    await touch_activity(db, user)
 
     # Issue #897 — capture amount-edit reply for an existing transaction
     # before any other text routing.
