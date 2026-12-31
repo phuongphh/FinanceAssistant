@@ -10,6 +10,10 @@ on:
         description: 'Read-only checks as the deploy SSH user; do not deploy'
         type: boolean
         default: false
+      host_audit:
+        description: 'With diagnostics_only: check the host for intrusion, encrypted report (logs are public)'
+        type: boolean
+        default: false
       approved_sha:
         description: 'Exact approved prod commit (required for manual deployment)'
         type: string
@@ -39,6 +43,7 @@ jobs:
       - name: Prepare fixed read-only diagnostic
         env:
           REGISTERED_PROJECT_DIR: ${{ vars.PROD_PROJECT_DIR }}
+          HOST_AUDIT: ${{ inputs.host_audit }}
         run: |
           python3 - <<'PY'
           import base64, hashlib, os
@@ -46,7 +51,8 @@ jobs:
           configured = os.environ.get('REGISTERED_PROJECT_DIR', '')
           if configured and configured != '/home/evg-user/FinanceAssistant':
               raise SystemExit('Registered project differs; do not probe an unregistered target')
-          data = Path('ops/fleet/deploy_preflight.py').read_bytes()
+          name = 'host_audit' if os.environ.get('HOST_AUDIT') == 'true' else 'deploy_preflight'
+          data = Path('ops/fleet', name + '.py').read_bytes()
           with open(os.environ['GITHUB_ENV'], 'a') as output:
               output.write('FLEET_DIAG_B64=' + base64.b64encode(data).decode() + '\n')
               output.write('FLEET_DIAG_SHA=' + hashlib.sha256(data).hexdigest() + '\n')
